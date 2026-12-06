@@ -1,0 +1,16 @@
+{
+  "name": "Quantinho — quanto sobra no mês",
+  "short_name": "Quantinho",
+  "description": "Veja quanto sobra no mês e quanto das parcelas já está preso. Grátis, sem cadastro.",
+  "lang": "pt-BR",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f5",
+  "theme_color": "#0f9d58",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
