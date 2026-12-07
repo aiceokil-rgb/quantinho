@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 /* ========== estado ========== */
 let S=null, lang, view, scope='all', qScope='p', curTab='home';
 const today=new Date();
@@ -136,7 +136,7 @@ function render(){
   const pulse=(showGuide&&nowI===0)||(!S.sample&&view===CUR&&!S.entries.some(e=>e.d.slice(0,7)===CUR));
   $('#here').classList.toggle('on',pulse);$('#quickBox').classList.toggle('pulse',pulse);
   const ph=view>CUR?'phFut':(S.mei&&qScope==='m')?'phM':!S.entries.some(e=>e.type==='in'&&e.d.slice(0,7)===view)?'ph1':'ph2';
-  $('#q').placeholder=t(ph);$('#qHint').textContent=t('qHint');
+  $('#q').placeholder=t(ph);$('#qHint').textContent=t('qHint');$('#qCamHint').textContent=t('qCamHint');$('#qCam').setAttribute('aria-label',t('qCam'));
   // início
   $('#mName').textContent=mName(view);
   const c=monthCalc(view);
@@ -201,7 +201,7 @@ const sheetEl=()=>$('#sheet');
 let askDone=null;
 function openSheet(html,bind){const sh=sheetEl();sh.innerHTML=html;sh.scrollTop=0;sh.classList.add('on');bind&&bind(sh);}
 function closeSheet(){sheetEl().classList.remove('on');}
-new MutationObserver(()=>{if(!sheetEl().classList.contains('on')&&askDone){const f=askDone;askDone=null;f(false);}}).observe(document.getElementById('sheet'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(sheetEl().classList.contains('on'))return;QScan.stop();if(askDone){const f=askDone;askDone=null;f(false);}}).observe(document.getElementById('sheet'),{attributes:true,attributeFilter:['class']});
 $('#scrim').onclick=()=>closeSheet();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetEl().classList.contains('on'))closeSheet();});
 /* pergunta dentro do app (sem confirm() do navegador) */
@@ -261,6 +261,7 @@ function commit(msg){save();render();if(msg)toast(msg);}
 /* ========== eventos ========== */
 const DRAFT='quantinho_draft';
 function quickAdd(){
+  if(tryCode())return;
   const inp=$('#q'),err=$('#qErr');const r=parseQuick(inp.value);
   if(!r)return;
   if(r.err){err.textContent=t('qErr');err.classList.add('on');inp.focus();return;}
@@ -275,7 +276,48 @@ function quickAdd(){
 $('#qGo').onclick=quickAdd;
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')quickAdd();});
 /* o que está sendo escrito fica guardado (celular pode recarregar a página) */
-$('#q').addEventListener('input',()=>{$('#qErr').classList.remove('on');try{localStorage.setItem(DRAFT,$('#q').value);}catch(x){}});
+$('#q').addEventListener('input',()=>{$('#qErr').classList.remove('on');if(tryCode())return;try{localStorage.setItem(DRAFT,$('#q').value);}catch(x){}});
+/* ========== ler conta: números colados, código de barras ou QR Pix (scan.js — tudo no aparelho) ========== */
+function tryCode(){
+  const inp=$('#q'),err=$('#qErr');if(!S||!QScan.looksLike(inp.value))return false;
+  const r=QScan.decode(inp.value);
+  if(!r||r.bad){err.textContent=t(r?'billBad':'camNotBill');err.classList.add('on');return true;}
+  inp.value='';try{localStorage.removeItem(DRAFT);}catch(x){}err.classList.remove('on');readSheet(r);return true;
+}
+const fmtD=d=>new Date(d+'T12:00').toLocaleDateString(LOCALE[lang],{day:'2-digit',month:'2-digit',year:'numeric'});
+function billName(r){if(r.kind==='pix')return r.name||'Pix';if(r.kind==='conv')return t(r.seg);return r.bank?t('boletoOf',{b:r.bank}):'Boleto';}
+function readSheet(r){
+  QScan.stop();
+  const name=billName(r),cat=r.kind==='pix'?guessCat(r.name,false):r.cat;
+  const info=[r.due?t('billDue',{d:fmtD(r.due)}):'',r.amt?'':t('billNoAmt')].filter(Boolean);
+  openSheet(`<h3>${t('billRead')}</h3>${info.length?`<div class="readinfo">${info.map(esc).join('<br>')}</div>`:''}${fld('name',t('name'),`<input id="f-name" value="${esc(name)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${r.amt?r.amt.toFixed(2).replace('.',','):''}">`)}${fld('dt',t('billPayDate'),`<input id="f-dt" type="date" value="${TODAY}">`)}</div>${catFields(cat)}<div class="acts"><button class="btn sec" id="sCan">${t('cancel')}</button><button class="btn" id="sOk">${t('billAsExp')}</button></div><button class="linkbtn" id="sFix">${t('billAsFixed')}</button>`,box=>{
+    bindCat(box);box.querySelector('#sCan').onclick=()=>closeSheet();
+    const read=()=>{const desc=box.querySelector('#f-name').value.trim(),amt=parseNum(box.querySelector('#f-amt').value);
+      if(!fieldErr(box,'name',desc?'':t('errName')))return null;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return null;return {desc,amt};};
+    box.querySelector('#sOk').onclick=()=>{const v=read();if(!v)return;const d=box.querySelector('#f-dt').value;if(!fieldErr(box,'dt',d?'':t('errDate')))return;
+      const c=readCat(box);if(!c)return;
+      S.entries.push({id:uid(),d,amt:v.amt,type:'out',cat:c,desc:v.desc,scope:S.mei?qScope:'p'});view=d.slice(0,7);
+      commit(t('added',{d:v.desc,v:'−'+money(v.amt)}));closeSheet();};
+    box.querySelector('#sFix').onclick=()=>{const v=read();if(!v)return;
+      S.bills.push({id:uid(),name:v.desc,amt:v.amt,day:r.due?+r.due.slice(8):today.getDate()});commit(t('saved'));closeSheet();};
+    if(!r.amt)setTimeout(()=>{const a=box.querySelector('#f-amt');a&&a.focus();},250);
+  });
+}
+function camSheet(){
+  openSheet(`<h3>${t('camTitle')}</h3><div class="cam"><video id="camV" playsinline muted></video><i class="aim"></i></div><div class="note" id="camMsg">${t('camLoading')}</div><div class="err" id="camErr"></div><div class="acts"><button class="btn sec" id="sCan">${t('cancel')}</button><button class="btn sec" id="camPhoto">📷 ${t('camPhoto')}</button></div><input type="file" id="camFile" accept="image/*" capture="environment" hidden><div class="hint">${t('camPaste')}</div>`,box=>{
+    const er=box.querySelector('#camErr'),msg=box.querySelector('#camMsg');
+    const showErr=k=>{er.textContent=t(k);er.classList.add('on');};
+    let warned=false;
+    const onCode=txt=>{const r=QScan.decode(txt);if(r&&!r.bad){readSheet(r);return true;}if(!warned&&r===null){warned=true;showErr('camNotBill');}return false;};
+    box.querySelector('#sCan').onclick=()=>closeSheet();
+    box.querySelector('#camPhoto').onclick=()=>box.querySelector('#camFile').click();
+    box.querySelector('#camFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;er.classList.remove('on');
+      try{const list=await QScan.fromFile(f);for(const x of list){if(onCode(x))return;}if(!list.length)showErr('camNotFound');}catch(x){showErr('camNoTool');}};
+    QScan.start(box.querySelector('#camV'),onCode).then(()=>{msg.textContent=t('camHint');}).catch(e=>{
+      msg.textContent='';showErr(e&&(e.name==='NotAllowedError'||e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='SecurityError'||e.message==='nocam')?'camNoCam':'camNoTool');});
+  });
+}
+$('#qCam').onclick=()=>{if(S)camSheet();};
 $('#mPrev').onclick=()=>{view=addM(view,-1);render();};
 $('#mNext').onclick=()=>{view=addM(view,1);render();};
 $('#addBill').onclick=()=>billSheet();

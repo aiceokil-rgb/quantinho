@@ -144,3 +144,47 @@ shareText:'Quantinho：一眼看出本月还剩多少、分期已占用多少。
 privacy:'隐私政策',offline:'没有网络 — 应用照常可用。',delAsk:'删除"{d}"？无法撤销。'}
 };
 for(const l in T2)Object.assign(T[l],T2[l]);
+/* v1.1 — ler conta (código de barras / QR Pix / números colados) */
+const T3={
+pt:{qCam:'Ler código da conta',qCamHint:'📷 Lê o código de barras ou o QR Pix da conta. Também dá para colar aqui os números do boleto.',
+camTitle:'Ler código da conta',camLoading:'Abrindo a câmera…',camHint:'Aponte para o código de barras (deitado, ocupando a largura) ou para o QR Pix.',camPhoto:'Tirar foto',
+camPaste:'Não leu? Copie a linha digitável do boleto (no app do banco ou no e-mail) e cole no campo "Escreva aqui".',
+camNoCam:'Não deu para abrir a câmera. Permita a câmera para este site ou use "Tirar foto".',camNoTool:'O leitor não carregou. Na primeira vez precisa de internet.',
+camNotBill:'Esse código não é de conta. Aponte para o código de barras ou o QR Pix.',camNotFound:'Não achei código na foto. Tente de novo mais perto e com boa luz.',
+billRead:'Conta lida',billDue:'Vence em {d}',billNoAmt:'O valor não vem no código. Escreva o valor.',billPayDate:'Data do gasto',billAsExp:'Anotar gasto',billAsFixed:'+ Virar conta fixa do mês',
+billBad:'Esses números não fecham. Confira se copiou a linha inteira.',boletoOf:'Boleto {b}',
+segCity:'Prefeitura (IPTU, taxas)',segWater:'Água',segPower:'Luz / gás',segTel:'Telefone / internet',segGov:'Taxa do governo',segCarne:'Carnê',segFine:'Multa de trânsito',segOther:'Conta'},
+es:{qCam:'Leer código de la cuenta',qCamHint:'📷 Lee el código de barras o el QR Pix de la cuenta. También puedes pegar aquí los números del boleto.',
+camTitle:'Leer código de la cuenta',camLoading:'Abriendo la cámara…',camHint:'Apunta al código de barras (acostado, ocupando el ancho) o al QR Pix.',camPhoto:'Sacar foto',
+camPaste:'¿No lo leyó? Copia la línea digitable del boleto (en la app del banco o en el correo) y pégala en el campo "Escribe aquí".',
+camNoCam:'No se pudo abrir la cámara. Permite la cámara para este sitio o usa "Sacar foto".',camNoTool:'El lector no cargó. La primera vez necesita internet.',
+camNotBill:'Ese código no es de una cuenta. Apunta al código de barras o al QR Pix.',camNotFound:'No encontré código en la foto. Intenta de nuevo más cerca y con buena luz.',
+billRead:'Cuenta leída',billDue:'Vence el {d}',billNoAmt:'El valor no viene en el código. Escribe el valor.',billPayDate:'Fecha del gasto',billAsExp:'Anotar gasto',billAsFixed:'+ Convertir en cuenta fija del mes',
+billBad:'Esos números no cierran. Revisa si copiaste la línea completa.',boletoOf:'Boleto {b}',
+segCity:'Municipalidad (IPTU, tasas)',segWater:'Agua',segPower:'Luz / gas',segTel:'Teléfono / internet',segGov:'Tasa del gobierno',segCarne:'Carnê',segFine:'Multa de tránsito',segOther:'Cuenta'},
+en:{qCam:'Scan bill code',qCamHint:'📷 Scans the bill barcode or Pix QR. You can also paste the boleto numbers here.',
+camTitle:'Scan bill code',camLoading:'Opening the camera…',camHint:'Point at the barcode (sideways, filling the width) or at the Pix QR.',camPhoto:'Take photo',
+camPaste:'Not reading? Copy the boleto number line (from your bank app or email) and paste it in the "Type here" field.',
+camNoCam:'Could not open the camera. Allow the camera for this site or use "Take photo".',camNoTool:'The reader did not load. The first time it needs internet.',
+camNotBill:'That code is not a bill. Point at the barcode or the Pix QR.',camNotFound:'No code found in the photo. Try again closer and with good light.',
+billRead:'Bill read',billDue:'Due on {d}',billNoAmt:'The amount is not in the code. Type the amount.',billPayDate:'Date of expense',billAsExp:'Add expense',billAsFixed:'+ Make it a monthly fixed bill',
+billBad:'These numbers do not check out. Make sure you copied the whole line.',boletoOf:'Boleto {b}',
+segCity:'City hall (IPTU, fees)',segWater:'Water',segPower:'Power / gas',segTel:'Phone / internet',segGov:'Government fee',segCarne:'Carnê',segFine:'Traffic fine',segOther:'Bill'},
+ko:{qCam:'청구서 코드 읽기',qCamHint:'📷 청구서 바코드나 Pix QR 을 읽어요. boleto 숫자를 여기에 붙여넣어도 돼요.',
+camTitle:'청구서 코드 읽기',camLoading:'카메라를 여는 중…',camHint:'바코드(가로로 눕혀 폭을 가득 채우게)나 Pix QR 에 맞춰 주세요.',camPhoto:'사진 찍기',
+camPaste:'안 읽히나요? 은행 앱이나 이메일에서 boleto 숫자줄을 복사해 "여기에 적기" 칸에 붙여넣으세요.',
+camNoCam:'카메라를 열지 못했어요. 이 사이트에 카메라를 허용하거나 "사진 찍기"를 쓰세요.',camNoTool:'읽기 도구를 불러오지 못했어요. 처음 한 번은 인터넷이 필요해요.',
+camNotBill:'청구서 코드가 아니에요. 바코드나 Pix QR 에 맞춰 주세요.',camNotFound:'사진에서 코드를 찾지 못했어요. 더 가까이, 밝은 곳에서 다시 찍어 주세요.',
+billRead:'읽은 청구서',billDue:'마감 {d}',billNoAmt:'코드에 금액이 없어요. 금액을 적어 주세요.',billPayDate:'지출 날짜',billAsExp:'지출로 적기',billAsFixed:'+ 매달 고정 지출로 만들기',
+billBad:'숫자가 맞지 않아요. 한 줄 전체를 복사했는지 확인해 주세요.',boletoOf:'Boleto {b}',
+segCity:'시청(IPTU·세금)',segWater:'수도',segPower:'전기 / 가스',segTel:'전화 / 인터넷',segGov:'정부 수수료',segCarne:'Carnê(분납)',segFine:'교통 벌금',segOther:'청구서'},
+zh:{qCam:'扫描账单码',qCamHint:'📷 扫描账单条形码或 Pix 二维码。也可以把 boleto 数字粘贴到这里。',
+camTitle:'扫描账单码',camLoading:'正在打开相机…',camHint:'对准条形码（横放，占满宽度）或 Pix 二维码。',camPhoto:'拍照',
+camPaste:'扫不出来？从银行应用或邮件复制 boleto 数字行，粘贴到"在这里写"一栏。',
+camNoCam:'无法打开相机。请允许此网站使用相机，或用"拍照"。',camNoTool:'读取工具没有加载。第一次需要联网。',
+camNotBill:'这不是账单码。请对准条形码或 Pix 二维码。',camNotFound:'照片里没找到码。请靠近一点、在明亮处再拍。',
+billRead:'已读取账单',billDue:'{d} 到期',billNoAmt:'码里没有金额，请填写金额。',billPayDate:'支出日期',billAsExp:'记为支出',billAsFixed:'+ 设为每月固定支出',
+billBad:'数字对不上。请确认复制了整行。',boletoOf:'Boleto {b}',
+segCity:'市政府（IPTU、税费）',segWater:'水费',segPower:'电 / 燃气',segTel:'电话 / 网络',segGov:'政府收费',segCarne:'Carnê（分期单）',segFine:'交通罚款',segOther:'账单'}
+};
+for(const l in T3)Object.assign(T[l],T3[l]);
