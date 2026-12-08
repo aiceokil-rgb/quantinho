@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.1.1';
+const VERSION='1.1.2';
 /* ========== estado ========== */
 let S=null, lang, view, scope='all', qScope='p', curTab='home';
 const today=new Date();
@@ -330,7 +330,6 @@ function goTab(name,fromUser){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+name));
   $('#scrTitle').textContent=t(TITLE[name]);
-  document.body.classList.toggle('on-more',name==='more'); // Mais: o kit já tem opinião, privacidade e versão
   window.scrollTo(0,0);
   if(fromUser&&window.DuriupKit&&DuriupKit.navTab)DuriupKit.navTab(name);
   if(updReady&&!updClosedOn.has(name))$('#upd').classList.add('on'); // fechou? aparece de novo na próxima tela (앱-원칙 3)
@@ -403,7 +402,7 @@ function kitStart(){
       shareTitle:'Quantinho',notifyKey:'qt_notify',
       lang:{onClick:langSheet},
       data:{backup:backupOut,restore:()=>$('#bkFile').click(),wipe:wipeAll},
-      privacyUrl:'privacidade/',version:VERSION,toast:(m,long)=>toast(m,long)});
+      privacyUrl:'privacidade/',hideOnMais:'.foot',version:VERSION,toast:(m,long)=>toast(m,long)});
   }catch(err){console.warn('kit',err);}
 }
 /* ========== começar ========== */
