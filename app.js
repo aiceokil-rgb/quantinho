@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 /* ========== estado ========== */
 let S=null, lang, view, scope='all', qScope='p', curTab='home';
 const today=new Date();
@@ -173,7 +173,6 @@ function render(){
   const mon=S.entries.filter(e=>e.d.slice(0,7)===CUR);const net=s2=>mon.filter(e=>e.scope===s2).reduce((a,e)=>a+(e.type==='in'?e.amt:-e.amt),0);
   $('#spP').textContent=money(net('p'));$('#spM').textContent=money(net('m'));
   // Mais: última cópia
-  $('#bkLast').textContent=S.lastBackup?t('bkLast',{d:new Date(S.lastBackup).toLocaleDateString(LOCALE[lang],{day:'numeric',month:'short',year:'numeric'})}):t('bkNever');
   // marcas nas abas (앱-원칙 2): contas para pagar logo, DAS perto do vencimento
   const todoBills=S.bills.filter(b=>{const s=billState(b,CUR);return s==='late'||(s==='todo'&&b.day-today.getDate()<=3);}).length;
   setBdg('home',todoBills);
@@ -331,6 +330,7 @@ function goTab(name,fromUser){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+name));
   $('#scrTitle').textContent=t(TITLE[name]);
+  document.body.classList.toggle('on-more',name==='more'); // Mais: o kit já tem opinião, privacidade e versão
   window.scrollTo(0,0);
   if(fromUser&&window.DuriupKit&&DuriupKit.navTab)DuriupKit.navTab(name);
   if(updReady&&!updClosedOn.has(name))$('#upd').classList.add('on'); // fechou? aparece de novo na próxima tela (앱-원칙 3)
@@ -355,20 +355,18 @@ document.addEventListener('click',async e=>{
 });
 /* mudar o dia/valor do DAS já guarda (mesmo sem pagar) */
 document.addEventListener('change',e=>{if(!S)return;if(e.target.id==='f-dasdue'){const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.dasCfg.due=v;commit();}}if(e.target.id==='f-dasamt'){const v=parseNum(e.target.value);if(v>0){S.dasCfg.amt=v;save();}}});
-/* ========== cópia de segurança (.json) ========== */
-$('#bkOut').onclick=()=>{
-  S.lastBackup=Date.now();
+/* ========== cópia de segurança (.json) — linhas "Seus dados" do Mais (kit 1.4 data:{backup,restore,wipe}) ========== */
+function backupOut(){
+  if(!S)return;S.lastBackup=Date.now();
   const blob=new Blob([JSON.stringify(Object.assign({app:'quantinho',exported:new Date().toISOString()},S),null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quantinho-copia-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  commit();
-};
-$('#bkIn').onclick=()=>$('#bkFile').click();
-$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const er=$('#bkErr');
-  let j;try{j=JSON.parse(await f.text());if(!valid(j))throw 0;}catch(x){er.textContent=t('bkErr');er.classList.add('on');er.scrollIntoView({block:'center'});return;}
-  er.classList.remove('on');
+  commit(t('saved'));
+}
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S)return;
+  let j;try{j=JSON.parse(await f.text());if(!valid(j))throw 0;}catch(x){toast(t('bkErr'),true);return;}
   if(!(await ask(t('bkAsk',{n:j.entries.length,b:j.bills.length,i:j.inst.length}),t('bkReplace'),true)))return;
   delete j.app;delete j.exported;S=fix(j);S.sample=false;scope='all';view=CUR;commit(t('bkOk'));};
-$('#wipe').onclick=async()=>{if(await ask(t('wipeAsk'),t('wipeYes'),true)){S=blank();scope='all';view=CUR;commit(t('wiped'));}};
+async function wipeAll(){if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){S=blank();scope='all';view=CUR;commit(t('wiped'));}}
 /* ========== nova versão (service worker) — faixa grande embaixo (앱-원칙 3) ========== */
 let updReady=false;const updClosedOn=new Set();
 function showUpd(){updReady=true;updClosedOn.clear();$('#upd').classList.add('on');}
@@ -386,18 +384,8 @@ function netState(){$('#offline').classList.toggle('on',navigator.onLine===false
 window.addEventListener('online',netState);window.addEventListener('offline',netState);
 /* virou o dia com o app aberto: recarrega para as datas ficarem certas */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ym(new Date())+'-'+pad(new Date().getDate())!==TODAY)location.reload();});
-/* instalar (manifest) */
-let installEv=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;});
-const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-function doInstall(){
-  if(standalone())return toast(t('mInstalled'));
-  if(installEv){installEv.prompt();installEv.userChoice.finally(()=>{installEv=null;});return;}
-  if(window.DuriupKit&&DuriupKit.isIOS&&DuriupKit.isIOS())return DuriupKit.openInstall();
-  toast(t('mInstallHow'),true);
-}
+/* instalar: tudo no kit 1.4 (faixa #dkInstall no Início + linha "Instalar" no Mais) — o app não escuta beforeinstallprompt */
 /* ========== kit Duriup ========== */
-const L5=k=>{const o={};['pt','es','en','ko','zh'].forEach(l=>o[l]=(T[l]&&T[l][k])||T.pt[k]);return o;};
 const SRC=(window.DuriupKit&&DuriupKit.src&&DuriupKit.src())||((new URLSearchParams(location.search).get('src')||'').toLowerCase())||null; // antes de stats() apagar (앱-원칙 18)
 function kitStart(){
   if(!window.DuriupKit)return;
@@ -406,17 +394,16 @@ function kitStart(){
       track:(ev,p)=>{try{window.gtag&&gtag('event',ev,p);}catch(x){}},
       houseUrl:'https://sortemax.duriup.com.br/house-ads.json',
       houseFallback:[{id:'duriup-apps',kind:'site',live:true,name:'Apps Duriup',line:{pt:'Todos os apps grátis da Duriup',es:'Todas las apps gratis de Duriup',en:'All free Duriup apps',ko:'두리업 무료 앱 모음',zh:'Duriup 全部免费应用'},url:'https://duriup.com.br/apps/?utm_source=house',icon:'icons/icon-192.png'}],
-      email:'contato@duriup.com.br',stripMount:'#dkStrip',fbMount:'#dkFb',storePrefix:'qt_dk_',iosGuide:true,stats:true,
+      email:'contato@duriup.com.br',stripMount:'#dkStrip',fbMount:'#dkFb',storePrefix:'qt_dk_',stats:true,
+      installMount:'#dkInstall',icon:'icons/icon-192.png',appStart:'source=pwa',
       nav:{tab:curTab,overlays:[{sel:'#sheet',openClass:'on'}],showTab:id=>goTab(id,false)}});
     DuriupKit.mountMais({mount:'#dkMais',
       shareUrl:'https://quantinho.duriup.com.br/',shareQr:'icons/qr-quantinho.svg',
       shareText:l=>((T[l]&&T[l].shareText)||T.pt.shareText)+'\nhttps://quantinho.duriup.com.br/?src=wa',
       shareTitle:'Quantinho',notifyKey:'qt_notify',
-      settings:[
-        {icon:'🌐',label:L5('mLang'),sub:{pt:'Português',es:'Español',en:'English',ko:'한국어',zh:'中文'},onClick:langSheet},
-        {icon:'📲',label:L5('mInstall'),sub:L5('mInstallSub'),onClick:doInstall}
-      ],
-      version:VERSION,toast:(m,long)=>toast(m,long)});
+      lang:{onClick:langSheet},
+      data:{backup:backupOut,restore:()=>$('#bkFile').click(),wipe:wipeAll},
+      privacyUrl:'privacidade/',version:VERSION,toast:(m,long)=>toast(m,long)});
   }catch(err){console.warn('kit',err);}
 }
 /* ========== começar ========== */

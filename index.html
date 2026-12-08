@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Quantinho">
-<link rel="stylesheet" href="app.css?v=1.1.0">
+<link rel="stylesheet" href="app.css?v=1.1.1">
 </head>
 <body>
 <div class="wrap">
@@ -34,6 +34,7 @@
 
   <!-- INÍCIO -->
   <section class="tab on" id="t-home">
+    <div id="dkInstall"></div>
     <div class="month"><button class="ib" id="mPrev" aria-label="&lt;">‹</button><b id="mName"></b><button class="ib" id="mNext" aria-label="&gt;">›</button></div>
     <div class="chips" id="scopeChips" style="margin:-4px 0 10px"></div>
 
@@ -103,15 +104,7 @@
 
   <!-- MAIS -->
   <section class="tab" id="t-more">
-    <div class="card">
-      <b data-i="backupH"></b>
-      <div class="note" data-i="backupSub" style="margin:4px 0 6px"></div>
-      <div class="note" id="bkLast" style="margin:0 0 10px"></div>
-      <div class="acts"><button class="btn sec" id="bkOut" data-i="bkOut"></button><button class="btn sec" id="bkIn" data-i="bkIn"></button></div>
-      <input type="file" id="bkFile" accept="application/json,.json" hidden>
-      <div class="err" id="bkErr"></div>
-      <button class="danger-link" id="wipe" data-i="wipe"></button>
-    </div>
+    <input type="file" id="bkFile" accept="application/json,.json" hidden>
     <div id="dkMais"></div>
   </section>
 
@@ -132,10 +125,10 @@
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script defer src="kit/duriup-kit.js?v=1.3.3"></script>
-<script defer src="i18n.js?v=1.1.0"></script>
-<script defer src="db.js?v=1.1.0"></script>
-<script defer src="scan.js?v=1.1.0"></script>
-<script defer src="app.js?v=1.1.0"></script>
+<script defer src="kit/duriup-kit.js?v=1.4.2"></script>
+<script defer src="i18n.js?v=1.1.1"></script>
+<script defer src="db.js?v=1.1.1"></script>
+<script defer src="scan.js?v=1.1.1"></script>
+<script defer src="app.js?v=1.1.1"></script>
 </body>
 </html>

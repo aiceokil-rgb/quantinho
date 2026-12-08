@@ -157,3 +157,4 @@ nav button .bdg.on{display:grid}
 .cam .aim{position:absolute;left:6%;right:6%;top:28%;bottom:28%;border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
 .cam .aim::after{content:'';position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff5a36}
 .readinfo{background:var(--newT);border:1.5px solid var(--newB);color:var(--new);font-weight:700;font-size:14px;border-radius:10px;padding:10px 12px;margin:4px 0 10px}
+.on-more #dkFb,.on-more .foot{display:none}
