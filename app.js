@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.1.2';
+const VERSION='1.1.3';
 /* ========== estado ========== */
 let S=null, lang, view, scope='all', qScope='p', curTab='home';
 const today=new Date();
@@ -281,7 +281,7 @@ function tryCode(){
   const inp=$('#q'),err=$('#qErr');if(!S||!QScan.looksLike(inp.value))return false;
   const r=QScan.decode(inp.value);
   if(!r||r.bad){err.textContent=t(r?'billBad':'camNotBill');err.classList.add('on');return true;}
-  inp.value='';try{localStorage.removeItem(DRAFT);}catch(x){}err.classList.remove('on');readSheet(r);return true;
+  inp.value='';inp.blur();try{localStorage.removeItem(DRAFT);}catch(x){}err.classList.remove('on');readSheet(r);return true; // blur: 자판을 내려 창 버튼이 가리지 않게 [실기기 1210]
 }
 const fmtD=d=>new Date(d+'T12:00').toLocaleDateString(LOCALE[lang],{day:'2-digit',month:'2-digit',year:'numeric'});
 function billName(r){if(r.kind==='pix')return r.name||'Pix';if(r.kind==='conv')return t(r.seg);return r.bank?t('boletoOf',{b:r.bank}):'Boleto';}
