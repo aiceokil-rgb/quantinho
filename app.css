@@ -5,12 +5,14 @@
   /* regra de cor: precisa de atenção = laranja · feito = verde · esperando = cinza */
   --new:#e8710a;--newT:#fff1e3;--newB:#f5b46e;--wait:#7a8882;--waitT:#eef1f0;
   --sh:0 1px 3px rgba(0,0,0,.08);
+  --bg2:var(--surf); /* kit 창(사용법·언어·의견) 바탕 — 없으면 어두운 화면에서 흰 바탕에 밝은 글 [1213] */
 }
-@media (prefers-color-scheme:dark){:root{
+/* 어두운 화면 = <html data-theme="dark"> 일 때만(밝게를 고르면 폰이 어두워도 밝게) [KIL 1213] */
+:root[data-theme=dark]{color-scheme:dark;
   --bg:#0f1412;--surf:#18201c;--surf2:#1d2622;--surf3:#232e29;--bd:#2c3833;--bd2:#3a4842;
   --t1:#e8efeb;--t2:#aebbb4;--t3:#83918a;--green:#34c77b;--green2:#5fd99a;--greenT:#173326;--greenB:#24543b;
   --onAccent:#06150d;--red:#ff6b6b;--redT:#3a1f1f;--new:#ff9a3d;--newT:#3a2512;--newB:#7a4a1c;--wait:#83918a;--waitT:#202825;--sh:none;
-}}
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:contain;word-break:keep-all;overflow-wrap:break-word}
 button,input,select{font:inherit;color:inherit}
@@ -21,7 +23,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8p
 header h1{font-size:21px;margin:0;text-align:center;font-weight:800;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:var(--t3);font-weight:700}
 .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lang{justify-self:end;border:1px solid var(--bd);background:var(--surf);border-radius:10px;padding:6px 8px;min-height:44px}
+#dkHead{justify-self:end}
 .demo{background:var(--newT);border:1.5px solid var(--new);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;margin:6px 0 10px}
 .demo span{flex:1;min-width:0}.demo button{flex:none}
 .month{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
@@ -75,6 +77,7 @@ h2{font-size:15px;margin:18px 2px 4px;display:flex;align-items:center;justify-co
 .row .amt{font-weight:700;white-space:nowrap}
 .tag{font-size:10px;border-radius:6px;padding:1px 5px;background:var(--surf3);color:var(--t2);margin-left:4px;vertical-align:1px;font-weight:700}
 .tag.new{background:#c25e00;color:#fff}.tag.ok{background:var(--green);color:var(--onAccent)}.tag.wait{background:var(--waitT);color:var(--wait)}
+.row .txt .tag{font-size:10px;color:var(--t2)}.row .txt .tag.new{color:#fff}.row .txt .tag.ok{color:var(--onAccent)}.row .txt .tag.wait{color:var(--wait)} /* .row .txt span 이 글색을 덮어 PAGA·A PAGAR 가 안 보이던 것 [1213] */
 .empty{padding:16px;color:var(--t3);font-size:13px;text-align:center}
 .ck{min-width:44px;height:44px;border-radius:10px;border:2px solid var(--new);background:var(--surf);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;cursor:pointer;font-size:10px;font-weight:700;color:var(--new);line-height:1.1;padding:2px}
 .ck i{font-style:normal;font-size:16px}
@@ -146,8 +149,6 @@ nav button .bdg.on{display:grid}
 .off.on{display:block}
 .foot{text-align:center;font-size:12px;color:var(--t3);margin:18px 0 0}
 .foot a{color:var(--t3);display:inline-block;min-height:44px;line-height:44px;padding:0 8px}
-.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.langs .btn{width:100%}
 .danger-link{background:none;border:0;color:var(--red);font-size:13px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;margin-top:6px}
 .btn.red{background:var(--red);color:#fff}
 /* v1.1 ler conta */

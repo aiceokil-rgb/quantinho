@@ -119,7 +119,7 @@ function dasState(){const r=S.das[CUR];if(r)return 'paid';const due=+S.dasCfg.du
 function guideSteps(){return [S.entries.some(e=>e.type==='in'),S.bills.length>0,S.inst.length>0];}
 /* ========== desenho ========== */
 const TITLE={home:'tHome',inst:'tInst',mei:'MEI',more:'tMore'};
-function i18nStatic(){document.documentElement.lang=LOCALE[lang];document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('#lang').value=lang;$('#scrTitle').textContent=t(TITLE[curTab]);$('#ver').textContent='Quantinho v'+VERSION;}
+function i18nStatic(){document.documentElement.lang=LOCALE[lang];document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('#scrTitle').textContent=t(TITLE[curTab]);$('#ver').textContent='Quantinho v'+VERSION;}
 function dot(cat){return `<span class="dot" style="background:${catColor(cat)}">${esc(catName(cat).charAt(0))}</span>`;}
 function render(){
   if(!S)return;
@@ -254,8 +254,6 @@ function entrySheet(e){
       Object.assign(e,{desc,amt,type:box.querySelector('#f-ty').value,cat});commit(t('saved'));closeSheet();};
   });
 }
-function langSheet(){openSheet(`<h3>${t('mLang')}</h3><div class="langs">${[['pt','Português'],['es','Español'],['en','English'],['ko','한국어'],['zh','中文']].map(([k,n])=>`<button class="btn ${k===lang?'':'sec'}" data-lang="${k}">${n}</button>`).join('')}</div>`,box=>{
-  box.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);closeSheet();});});}
 function commit(msg){save();render();if(msg)toast(msg);}
 /* ========== eventos ========== */
 const DRAFT='quantinho_draft';
@@ -322,7 +320,6 @@ $('#mNext').onclick=()=>{view=addM(view,1);render();};
 $('#addBill').onclick=()=>billSheet();
 $('#addInst').onclick=()=>instSheet();
 function setLang(l){lang=l;try{localStorage.setItem('quantinho_lang',lang);}catch(x){}i18nStatic();render();if(window.DuriupKit&&DuriupKit.relang)DuriupKit.relang();}
-$('#lang').onchange=e=>setLang(e.target.value);
 $('#demoClear').onclick=async()=>{if(await ask(t('confirmClear'),t('clearYes'),true)){S=blank();scope='all';commit();}};
 $('#meiTog').onclick=()=>{S.mei=!S.mei;if(!S.mei)scope='all';commit();};
 function goTab(name,fromUser){
@@ -384,6 +381,31 @@ window.addEventListener('online',netState);window.addEventListener('offline',net
 /* virou o dia com o app aberto: recarrega para as datas ficarem certas */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ym(new Date())+'-'+pad(new Date().getDate())!==TODAY)location.reload();});
 /* instalar: tudo no kit 1.4 (faixa #dkInstall no Início + linha "Instalar" no Mais) — o app não escuta beforeinstallprompt */
+/* ========== tema: claro / escuro (só dois) [KIL 1213] ========== */
+let curTheme=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+function applyTheme(m){
+  curTheme=m==='dark'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',curTheme);
+  try{localStorage.setItem('quantinho_theme',curTheme);}catch(x){}
+  const mt=document.getElementById('metaTheme');if(mt)mt.setAttribute('content',curTheme==='dark'?'#0f1412':'#0f9d58');
+  if(window.DuriupKit&&DuriupKit.themeSync)DuriupKit.themeSync();
+}
+/* ========== como usar (Mais → Ajuda → Como usar, e o (?) do topo): imagem real da tela + texto curto [KIL 1213] ========== */
+const HOWTO_T=[
+ {t:{pt:'1. Quanto sobra no mês',es:'1. Cuánto sobra en el mes',en:'1. What is left this month',ko:'1. 이번 달 남는 돈',zh:'1. 本月还剩多少'},
+  d:{pt:'No Início, o número grande é o que sobra este mês. Embaixo: quanto dá para gastar por dia.',es:'En Inicio, el número grande es lo que sobra este mes. Debajo: cuánto puedes gastar por día.',en:'On Home, the big number is what is left this month. Below: how much you can spend per day.',ko:'첫 화면의 큰 숫자가 이번 달 남는 돈이에요. 그 밑에 하루에 써도 되는 돈이 나와요.',zh:'首页的大数字就是本月剩下的钱。下面是每天可以花多少。'}},
+ {t:{pt:'2. Anote do seu jeito',es:'2. Anota a tu manera',en:'2. Type it your way',ko:'2. 편한 말로 적기',zh:'2. 随意记下'},
+  d:{pt:'Escreva "mercado 52,30" e toque em Anotar. Com "+" é dinheiro que entrou: "+salário 3200". 📷 lê o código do boleto.',es:'Escribe "súper 52,30" y toca Anotar. Con "+" es dinero que entró: "+sueldo 3200". 📷 lee el código del boleto.',en:'Type "groceries 52,30" and tap Add. "+" means money in: "+salary 3200". 📷 reads the boleto code.',ko:'"마트 52,30" 처럼 적고 적기를 누르세요. "+" 를 붙이면 들어온 돈이에요("+월급 3200"). 📷 는 청구서 코드를 읽어요.',zh:'输入 "超市 52,30"，点 记下。带 "+" 是收入："+工资 3200"。📷 可扫描账单码。'}},
+ {t:{pt:'3. Contas fixas do mês',es:'3. Cuentas fijas del mes',en:'3. Fixed bills this month',ko:'3. 이번 달 고정 지출',zh:'3. 本月固定支出'},
+  d:{pt:'Toque em "+ Conta fixa" para aluguel, luz, internet. Quando pagar, toque no quadrado: fica verde.',es:'Toca "+ Cuenta fija" para alquiler, luz, internet. Cuando pagues, toca el cuadro: queda verde.',en:'Tap "+ Fixed bill" for rent, power, internet. When you pay, tap the box: it turns green.',ko:'"+ 고정 지출" 로 월세·전기·인터넷을 넣어요. 냈으면 네모를 누르세요 — 초록으로 바뀌어요.',zh:'点 "+ 固定支出" 添加房租、电费、网费。付了就点方框，会变绿。'}},
+ {t:{pt:'4. Parcelas dos próximos meses',es:'4. Cuotas de los próximos meses',en:'4. Installments ahead',ko:'4. 앞으로 몇 달의 할부',zh:'4. 未来几个月的分期'},
+  d:{pt:'Na aba Parcelas você vê quanto já está preso no cartão em cada mês. Toque em "+ Parcela" ou escreva "tv 1800 em 6x" no Início.',es:'En la pestaña Cuotas ves cuánto ya está comprometido cada mes. Toca "+ Cuota" o escribe "tv 1800 en 6x" en Inicio.',en:'The Installments tab shows how much is already locked each month. Tap "+ Installment" or type "tv 1800 in 6x" on Home.',ko:'할부 탭에서 달마다 이미 묶인 돈을 봐요. "+ 할부" 를 누르거나 첫 화면에 "tv 1800 6개월 할부" 처럼 적으세요.',zh:'在 分期 页可以看到每个月已被分期占用多少。点 "+ 分期"，或在首页输入 "电视 1800 分6期"。'}},
+ {t:{pt:'5. Tem MEI? Separe o dinheiro',es:'5. ¿Tienes MEI? Separa el dinero',en:'5. Have a MEI? Keep money apart',ko:'5. MEI 라면 돈을 나눠요',zh:'5. 有 MEI？把钱分开'},
+  d:{pt:'Na aba MEI, ligue o Modo MEI: veja o DAS do mês e quanto ainda cabe no limite do ano.',es:'En la pestaña MEI, activa el Modo MEI: ve el DAS del mes y cuánto cabe aún en el límite del año.',en:'On the MEI tab, turn on MEI mode: see this month\'s DAS and how much room is left in the yearly limit.',ko:'MEI 탭에서 MEI 모드를 켜면 이번 달 DAS 와 올해 한도까지 남은 돈이 나와요.',zh:'在 MEI 页打开 MEI 模式：查看本月 DAS 和今年限额还剩多少。'}},
+ {t:{pt:'6. Seus dados ficam no celular',es:'6. Tus datos quedan en el celular',en:'6. Your data stays on the phone',ko:'6. 자료는 이 폰에만',zh:'6. 数据只在手机里'},
+  d:{pt:'Sem cadastro. Em Mais, toque em "Fazer cópia de segurança" de vez em quando para guardar um arquivo.',es:'Sin registro. En Más, toca "Hacer copia de seguridad" de vez en cuando para guardar un archivo.',en:'No sign-up. In More, tap "Back up" now and then to save a file.',ko:'가입이 없어요. 가끔 더 보기에서 "백업 만들기" 를 눌러 파일로 남겨 두세요.',zh:'无需注册。偶尔在 更多 里点 "备份"，保存一个文件。'}}
+];
+const HOWTO=HOWTO_T.map((x,k)=>{const im={};['pt','es','en','ko','zh'].forEach(l=>{im[l]='howto/'+l+'-'+(k+1)+'.webp';});return {img:im,t:x.t,d:x.d};});
 /* ========== kit Duriup ========== */
 const SRC=(window.DuriupKit&&DuriupKit.src&&DuriupKit.src())||((new URLSearchParams(location.search).get('src')||'').toLowerCase())||null; // antes de stats() apagar (앱-원칙 18)
 function kitStart(){
@@ -400,9 +422,13 @@ function kitStart(){
       shareUrl:'https://quantinho.duriup.com.br/',shareQr:'icons/qr-quantinho.svg',
       shareText:l=>((T[l]&&T[l].shareText)||T.pt.shareText)+'\nhttps://quantinho.duriup.com.br/?src=wa',
       shareTitle:'Quantinho',notifyKey:'qt_notify',
-      lang:{onClick:langSheet},
+      // kit 1.4.9: 언어 창·테마 스위치·사용법 화면은 kit 가 그림 — 앱은 바꾸는 함수와 사용법 내용만 [KIL 1213]
+      lang:{set:setLang},
+      theme:{get:()=>curTheme,set:applyTheme},
+      howto:{steps:HOWTO},
       data:{backup:backupOut,restore:()=>$('#bkFile').click(),wipe:wipeAll},
       privacyUrl:'privacidade/',hideOnMais:'.foot',version:VERSION,toast:(m,long)=>toast(m,long)});
+    DuriupKit.mountHead({mount:'#dkHead'}); // 머리줄 (?) = 사용법 · 테마 · 언어 [KIL 1213]
   }catch(err){console.warn('kit',err);}
 }
 /* ========== começar ========== */
