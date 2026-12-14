@@ -3,7 +3,7 @@
   --t1:#16211c;--t2:#4b5a53;--t3:#7a8882;--green:#0f9d58;--green2:#0b7f47;--greenT:#e3f4ea;--greenB:#9fd8b5;
   --onAccent:#fff;--red:#d93838;--redT:#fde8e8;
   /* regra de cor: precisa de atenção = laranja · feito = verde · esperando = cinza */
-  --new:#e8710a;--onNew:#fff;--newT:#fff1e3;--newB:#f5b46e;--wait:#7a8882;--waitT:#eef1f0;
+  --new:#b35400;--onNew:#fff;--newT:#fff1e3;--newB:#f5b46e;--wait:#7a8882;--waitT:#eef1f0;
   --sh:0 1px 3px rgba(0,0,0,.08);
   --bg2:var(--surf); /* kit 창(사용법·언어·의견) 바탕 — 없으면 어두운 화면에서 흰 바탕에 밝은 글 [1213] */
 }
@@ -76,8 +76,8 @@ h2{font-size:15px;margin:18px 2px 4px;display:flex;align-items:center;justify-co
 .row .txt span{font-size:12px;color:var(--t3)}
 .row .amt{font-weight:700;white-space:nowrap}
 .tag{font-size:10px;border-radius:6px;padding:1px 5px;background:var(--surf3);color:var(--t2);margin-left:4px;vertical-align:1px;font-weight:700}
-.tag.new{background:#c25e00;color:#fff}.tag.ok{background:var(--green);color:var(--onAccent)}.tag.wait{background:var(--waitT);color:var(--wait)}
-.row .txt .tag{font-size:10px;color:var(--t2)}.row .txt .tag.new{color:#fff}.row .txt .tag.ok{color:var(--onAccent)}.row .txt .tag.wait{color:var(--wait)} /* .row .txt span 이 글색을 덮어 PAGA·A PAGAR 가 안 보이던 것 [1213] */
+.tag.new{background:var(--new);color:var(--onNew)}.tag.ok{background:var(--green);color:var(--onAccent)}.tag.wait{background:var(--waitT);color:var(--wait)}
+.row .txt .tag{font-size:10px;color:var(--t2)}.row .txt .tag.new{color:var(--onNew)}.row .txt .tag.ok{color:var(--onAccent)}.row .txt .tag.wait{color:var(--wait)} /* .row .txt span 이 글색을 덮어 PAGA·A PAGAR 가 안 보이던 것 [1213] */
 .empty{padding:16px;color:var(--t3);font-size:13px;text-align:center}
 .ck{min-width:44px;height:44px;border-radius:10px;border:2px solid var(--new);background:var(--surf);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;cursor:pointer;font-size:10px;font-weight:700;color:var(--new);line-height:1.1;padding:2px}
 .ck i{font-style:normal;font-size:16px}
