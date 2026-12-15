@@ -175,3 +175,5 @@ nav button .bdg.on{display:grid}
 .ms input{width:100%;min-width:0;height:42px;padding:0 8px;font-size:14px;text-align:right;border-radius:10px;border:1px solid var(--bd2);background:var(--surf)}
 .fld.lim{margin-top:8px}
 .row .txt .tag{white-space:nowrap} /* 표는 한 덩어리 [1214] */
+/* 안드로이드 크롬 키보드가 창 아래 단추를 덮지 않게: 창 아래 단추 줄은 붙어 있게 [AppDev 공통 1214] */
+.sheet #sActs,.sheet .acts.stick{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--surf);margin:10px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);z-index:2}
