@@ -1,9 +1,9 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.1.6';
+const VERSION='1.2.0';
 /* ========== estado ========== */
-let S=null, lang, view, scope='all', qScope='p', curTab='home';
+let S=null, lang, view, scope='all', qScope='p', curTab='home', showPaid=false, msYear=String(new Date().getFullYear());
 const today=new Date();
 const pad=n=>String(n).padStart(2,'0');
 const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -54,9 +54,13 @@ const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).
 const pct=v=>Math.round(v*100)+'%';
 const mName=(m,short)=>{const [y,mo]=m.split('-').map(Number);const s=new Date(y,mo-1,1).toLocaleDateString(LOCALE[lang],short?{month:'short'}:{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1);};
 const dName=d=>new Date(d+'T12:00').toLocaleDateString(LOCALE[lang],{day:'numeric',month:'short'});
+const dShort=d=>new Date(d+'T12:00').toLocaleDateString(LOCALE[lang],{day:'2-digit',month:'2-digit'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(msg,long){const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),long?6000:3200);}
-function parseNum(s){s=String(s).trim().replace(/^r\$\s*/i,'');if(!s)return NaN;if(s.includes(','))return parseFloat(s.replace(/\./g,'').replace(',','.'));if(/^\d{1,3}(\.\d{3})+$/.test(s))return parseFloat(s.replace(/\./g,''));return parseFloat(s);}
+function parseNum0(s){s=String(s).trim().replace(/^r\$\s*/i,'');if(!s)return NaN;if(s.includes(','))return parseFloat(s.replace(/\./g,'').replace(',','.'));if(/^\d{1,3}(\.\d{3})+$/.test(s))return parseFloat(s.replace(/\./g,''));return parseFloat(s);}
+function parseNum(s){const v=parseNum0(s);return isNaN(v)?v:Math.round(v*100)/100;} // 금액은 늘 소수점 두 자리 [KIL 1214]
+const NF2=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const numIn=v=>(v||v===0)&&v!==''?NF2.format(+v):''; // 입력 칸에 넣는 금액 = 1.052,30 꼴
 function catName(c){if(T.pt['c_'+c])return t('c_'+c);const u=(S.cats||[]).find(x=>x.id===c);return u?u.name:t('c_outros');}
 function catColor(c){if(CATS[c])return CATS[c];const i=(S.cats||[]).findIndex(x=>x.id===c);return i>=0?UCOL[i%UCOL.length]:CATS.outros;}
 function guessCat(txt,isIn){if(isIn)return 'renda';for(const [c,re] of KW){if(c!=='renda'&&re.test(txt))return c;}return 'outros';}
@@ -114,8 +118,9 @@ function monthCalc(m){
 }
 function avgIncome(){const ms=[0,1,2,3].map(k=>addM(CUR,-k));const v=ms.map(m=>S.entries.filter(e=>e.d.slice(0,7)===m&&e.type==='in'&&(!S.mei||e.scope==='p')).reduce((a,e)=>a+e.amt,0)).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;}
 /* estado de cada conta / DAS: um lugar só (앱-원칙 9) */
-function billState(b,m){const paid=(S.paid[m]||{})[b.id];if(paid)return 'paid';if(m>CUR)return 'wait';if(m<CUR)return 'late';const d=b.day-today.getDate();return d<0?'late':d<=5?'todo':'later';}
-function dasState(){const r=S.das[CUR];if(r)return 'paid';const due=+S.dasCfg.due||20;const d=today.getDate();return d>due?'late':d===due?'today':'todo';}
+function payRec(b,m){const r=(S.paid[m]||{})[b.id];return r?(r===true?{}:r):null;} // 옛 기록 true = 날짜 없이 냄
+function billState(b,m){const r=payRec(b,m);if(r)return r.s&&r.s>TODAY?'sched':'paid';if(m>CUR)return 'wait';if(m<CUR)return 'late';const d=b.day-today.getDate();return d<0?'late':d<=5?'todo':'later';}
+function dasState(){const r=S.das[CUR];if(r)return r.sched&&r.date>TODAY?'sched':'paid';const due=+S.dasCfg.due||20;const d=today.getDate();return d>due?'late':d===due?'today':'todo';}
 function guideSteps(){return [S.entries.some(e=>e.type==='in'),S.bills.length>0,S.inst.length>0];}
 /* ========== desenho ========== */
 const TITLE={home:'tHome',inst:'tInst',mei:'MEI',more:'tMore'};
@@ -148,52 +153,80 @@ function render(){
   else{const d=dim(CUR)-today.getDate()+1;pd=esc(t('perDay',{v:'\u0001',d})).replace('\u0001','<b>'+money(c.left/d)+'</b>');}
   $('#perDay').innerHTML=pd;
   $('#kIn').textContent=money(c.inc);$('#kOut').textContent=money(c.out);$('#kBills').textContent=money(c.bills);$('#kInst').textContent=money(c.inst);
-  // contas fixas: quadrado de pagar + botão ✎ Editar visível
-  $('#bills').innerHTML=(scope==='m')?`<div class="empty">—</div>`:S.bills.length?S.bills.slice().sort((a,b)=>a.day-b.day).map(b=>{
-    const s=billState(b,view);const tag=s==='paid'?`<span class="tag ok">${t('stPaid')}</span>`:s==='late'?`<span class="tag new">${t('stLate')}</span>`:s==='wait'?`<span class="tag wait">${t('stWait')}</span>`:s==='later'?`<span class="tag wait">${t('stToPay')}</span>`:`<span class="tag new">${t('stToPay')}</span>`;
-    const cls=s==='paid'?'paid':(s==='wait'||s==='later')?'waiting':'todo';
-    return `<div class="row ${cls}"><button class="ck ${s==='paid'?'on':(s==='wait'||s==='later')?'wait':''}" data-pay="${b.id}" aria-label="${t('paidBox')}"><i>${s==='paid'?'✓':'□'}</i>${s==='paid'?t('paidBox'):t('payBox')}</button><div class="txt" data-bill="${b.id}"><b>${esc(b.name)}</b><span>${t('day',{d:b.day})}${tag}</span></div><div class="amt" data-bill="${b.id}">${money(b.amt)}</div><button class="edit" data-bill="${b.id}">✎ ${t('edit')}</button></div>`;}).join(''):`<div class="empty">${t('noBills')}</div>`;
+  // contas fixas: só ✎ Editar na linha; pagar/agendar fica dentro do Editar; paga sai da lista [KIL 1214]
+  if(scope==='m')$('#bills').innerHTML=`<div class="empty">—</div>`;
+  else if(!S.bills.length)$('#bills').innerHTML=`<div class="empty">${t('noBills')}</div>`;
+  else{
+    const all=S.bills.slice().sort((a,b)=>a.day-b.day),open=all.filter(b=>billState(b,view)!=='paid'),done=all.filter(b=>billState(b,view)==='paid');
+    const row=b=>{const s=billState(b,view),r=payRec(b,view);
+      const tag=s==='paid'?`<span class="tag ok">${r.d?t('paidOn',{d:dShort(r.d)}):t('stPaid')}</span>`:s==='sched'?`<span class="tag wait">${t('stSched',{d:dShort(r.s)})}</span>`:s==='late'?`<span class="tag new">${t('stLate')}</span>`:s==='wait'?`<span class="tag wait">${t('stWait')}</span>`:s==='later'?`<span class="tag wait">${t('stToPay')}</span>`:`<span class="tag new">${t('stToPay')}</span>`;
+      const cls=s==='paid'?'paid':(s==='wait'||s==='later'||s==='sched')?'waiting':'todo';
+      return `<div class="row ${cls}"><div class="txt" data-bill="${b.id}"><b>${esc(b.name)}</b><span>${t('dueD',{d:b.day})}${tag}</span></div><div class="amt" data-bill="${b.id}">${money(b.amt)}</div><button class="edit" data-bill="${b.id}">✎ ${t('edit')}</button></div>`;};
+    $('#bills').innerHTML=(open.length?open.map(row).join(''):`<div class="empty ok">✓ ${t('billsAllDone')}</div>`)
+      +(done.length?`<button class="linkbtn" id="billsDone">${showPaid?t('billsDoneHide'):t('billsDoneShow',{n:done.length})}</button>${showPaid?done.map(row).join(''):''}`:'');
+  }
   // lançamentos (+ parcelas do mês) — linha tocável e botão ✎ Editar visível
-  const rows=c.es.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="row" data-entry="${e.id}">${dot(e.cat)}<div class="txt"><b>${esc(e.desc)}${S.mei&&e.scope==='m'?'<span class="tag">MEI</span>':''}</b><span>${dName(e.d)} · ${e.cat==='outros'?`${catName('outros')} · <span class="cat-link">✎ ${t('changeCat')}</span>`:esc(catName(e.cat))}</span></div><div class="amt ${e.type==='in'?'in':'out'}">${e.type==='in'?'+':'−'}${money(e.amt)}</div><button class="edit" data-entry="${e.id}">✎ ${t('edit')}</button></div>`);
+  const rows=c.es.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="row" data-entry="${e.id}">${dot(e.cat)}<div class="txt"><b>${esc(e.desc)}${S.mei&&e.scope==='m'?'<span class="tag">MEI</span>':''}</b><span>${dName(e.d)}${e.sched?` · <i class="sch">🗓 ${t('schedTag')}</i>`:''}${e.due?' · '+t('dueShort',{d:dShort(e.due)}):''} · ${e.cat==='outros'?`${catName('outros')} · <span class="cat-link">✎ ${t('changeCat')}</span>`:esc(catName(e.cat))}</span></div><div class="amt ${e.type==='in'?'in':'out'}">${e.type==='in'?'+':'−'}${money(e.amt)}</div><button class="edit" data-entry="${e.id}">✎ ${t('edit')}</button></div>`);
   if(scope!=='m')S.inst.forEach(i=>{const k2=diffM(i.start,view);if(k2>=0&&k2<i.n)rows.push(`<div class="row" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}<span class="tag">${k2+1}/${i.n}</span></b><span>${t('kInst')}</span></div><div class="amt warn">−${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`);});
   $('#entries').innerHTML=rows.length?rows.join(''):`<div class="empty">${t('noEntries')}</div>`;
   // parcelas
   const ms=[0,1,2,3,4,5].map(x=>addM(CUR,x));const vals=ms.map(instAmt);const mx=Math.max(1,...vals);const avg=avgIncome();
-  $('#instBars').innerHTML=ms.map((m,i)=>{const r=avg?vals[i]/avg:0;return `<div class="bar"><em>${vals[i]?money(vals[i]).replace(/,\d\d$/,''):''}</em><i class="${r>.3?'vhi':r>.15?'hi':''}" style="height:${Math.round(vals[i]/mx*100)}%"></i><small>${mName(m,true)}</small></div>`;}).join('');
+  $('#instBars').innerHTML=ms.map((m,i)=>{const r=avg?vals[i]/avg:0;return `<div class="bar"><em>${vals[i]?money(vals[i]).replace(/^R\$\s*/,''):''}</em><i class="${r>.3?'vhi':r>.15?'hi':''}" style="height:${Math.round(vals[i]/mx*100)}%"></i><small>${mName(m,true)}</small></div>`;}).join('');
   const nm=addM(CUR,1);
   $('#instNote').textContent=avg?t('instNote',{m:mName(nm,true),v:money(vals[1]),p:pct(vals[1]/avg)}):t('instNoteNo');
   $('#instList').innerHTML=S.inst.length?S.inst.map(i=>{const k2=Math.min(i.n,Math.max(0,diffM(i.start,CUR)+1));const leftV=i.total/i.n*(i.n-k2);return `<div class="row" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}</b><span>${t('of',{k:k2,n:i.n})} · ${t('left2',{v:money(leftV)})} · ${t('ends',{m:mName(addM(i.start,i.n-1),true)})}</span></div><div class="amt">${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`;}).join(''):`<div class="empty">${t('noInst')}</div>`;
   // MEI
   $('#meiTog').classList.toggle('on',S.mei);$('#meiBody').style.display=S.mei?'block':'none';
   renderDas();
-  const yr=String(today.getFullYear());const LIM=81000;
-  const fat=S.entries.filter(e=>e.scope==='m'&&e.type==='in'&&e.d.startsWith(yr)).reduce((a,e)=>a+e.amt,0);
-  $('#meiProg').style.width=Math.min(100,fat/LIM*100)+'%';$('#meiProg').style.background=fat/LIM>.85?'var(--red)':fat/LIM>.6?'var(--new)':'var(--green)';
-  $('#meiYearTxt').textContent=t('meiYearTxt',{v:money(fat),l:money(LIM),p:pct(fat/LIM),r:money(Math.max(0,LIM-fat))});
+  renderMeiSales();
   const mon=S.entries.filter(e=>e.d.slice(0,7)===CUR);const net=s2=>mon.filter(e=>e.scope===s2).reduce((a,e)=>a+(e.type==='in'?e.amt:-e.amt),0);
   $('#spP').textContent=money(net('p'));$('#spM').textContent=money(net('m'));
   // Mais: última cópia
   // marcas nas abas (앱-원칙 2): contas para pagar logo, DAS perto do vencimento
-  const todoBills=S.bills.filter(b=>{const s=billState(b,CUR);return s==='late'||(s==='todo'&&b.day-today.getDate()<=3);}).length;
+  const todoBills=S.bills.filter(b=>{const s=billState(b,CUR);return s==='late'||(s==='todo'&&b.day-today.getDate()<=3);}).length; // 낸 것·예약한 것은 빼고
   setBdg('home',todoBills);
   const ds=S.mei?dasState():'paid';
-  setBdg('mei',ds==='paid'?0:(ds==='late'||ds==='today'||(+S.dasCfg.due||20)-today.getDate()<=5)?'!':0);
+  setBdg('mei',(ds==='paid'||ds==='sched')?0:(ds==='late'||ds==='today'||(+S.dasCfg.due||20)-today.getDate()<=5)?'!':0);
   setBdg('inst',0);setBdg('more',0);
 }
 function setBdg(tab,v){const b=$('#bdg-'+tab);b.textContent=v||'';b.classList.toggle('on',!!v);}
 function renderDas(){
   const box=$('#dasCard'),st=dasState(),due=+S.dasCfg.due||20,r=S.das[CUR];
-  box.className='card '+(st==='paid'?'done':'attn');
-  const stTxt=st==='paid'?`<span class="status ok">${t('stPaid')}</span>`:`<span class="status new">${st==='late'?t('stLate'):t('stToPay')}</span>`;
+  box.className='card '+(st==='paid'?'done':st==='sched'?'':'attn');
+  const stTxt=st==='paid'?`<span class="status ok">${t('stPaid')}</span>`:st==='sched'?`<span class="status wait">${t('schedTag')}</span>`:`<span class="status new">${st==='late'?t('stLate'):t('stToPay')}</span>`;
+  const dueTxt=`<div class="note">${t('dueD',{d:due})}</div>`;
   if(r){
-    box.innerHTML=`<b>${t('dasH')}</b>${stTxt}<div class="note" style="margin:8px 0">✓ ${t('dasPaidTxt',{d:dName(r.date),v:money(r.amt)})}</div><div class="acts"><button class="btn sec" id="dasUndo">${t('dasUndo')}</button></div>`;
+    box.innerHTML=`<b>${t('dasH')}</b>${stTxt}<div class="note" style="margin:8px 0 2px">${st==='sched'?'🗓 '+t('dasSchedTxt',{d:dName(r.date),v:money(r.amt)}):'✓ '+t('dasPaidTxt',{d:dName(r.date),v:money(r.amt)})}</div>${dueTxt}<div class="acts"><button class="btn sec" id="dasUndo">${t('dasUndo')}</button></div>`;
     return;
   }
   const msg=st==='late'?t('dasLate',{d:due}):st==='today'?t('dasToday',{d:due}):t('dasLeft',{d:due,n:due-today.getDate()});
   box.innerHTML=`<b>${t('dasH')}</b>${stTxt}<div class="note" style="margin:6px 0 10px;font-weight:600;color:${st==='late'?'var(--red)':'var(--new)'}">${msg}</div>
-   <div class="two">${fld('dasamt',t('dasAmt'),`<input id="f-dasamt" inputmode="decimal" placeholder="0,00" value="${S.dasCfg.amt?String(S.dasCfg.amt).replace('.',','):''}">`)}${fld('dasdue',t('dasDue'),`<input id="f-dasdue" inputmode="numeric" value="${due}">`)}</div>
-   ${fld('dasdate',t('dasDate'),`<input id="f-dasdate" type="date" value="${TODAY}" max="${TODAY}">`)}
+   <div class="two">${fld('dasamt',t('dasAmt'),`<input id="f-dasamt" inputmode="decimal" placeholder="0,00" value="${numIn(S.dasCfg.amt)}">`)}${fld('dasdue',t('dasDue'),`<input id="f-dasdue" inputmode="numeric" value="${due}">`)}</div>
+   <label class="chk"><input type="checkbox" id="f-dassch"> ${t('schedBank')}</label>
+   ${fld('dasdate',t('dasDate'),`<input id="f-dasdate" type="date" value="${TODAY}">`)}
    <div class="acts"><button class="btn orange" id="dasSave">${t('dasSave')}</button></div><div class="hint">${t('dasHint')}</div>`;
+}
+/* MEI: vendas por mês (12 meses) → ano dentro ou fora do limite [KIL 1214] */
+const msAuto=(y,mm)=>S.entries.filter(e=>e.scope==='m'&&e.type==='in'&&e.d.slice(0,7)===y+'-'+mm).reduce((a,e)=>a+e.amt,0);
+const MM=['01','02','03','04','05','06','07','08','09','10','11','12'];
+function msVal(y,mm){const v=((S.meiSales||{})[y]||{})[mm];return v!=null?v:msAuto(y,mm);}
+function renderMeiYear(){
+  const y=msYear,LIM=+S.meiLim||81000,tot=MM.reduce((a,mm)=>a+msVal(y,mm),0),cy=String(today.getFullYear());
+  $('#meiYearH').textContent=t('meiYearY',{y});
+  $('#meiProg').style.width=Math.min(100,tot/LIM*100)+'%';$('#meiProg').style.background=tot/LIM>.85?'var(--red)':tot/LIM>.6?'var(--new)':'var(--green)';
+  $('#meiYearTxt').textContent=t('meiYearTxt',{v:money(tot),l:money(LIM),p:pct(tot/LIM),r:money(Math.max(0,LIM-tot))});
+  let msg,cls;
+  if(tot>LIM){msg=t('overNow',{v:money(tot-LIM)});cls='bad';}
+  else if(y===cy){const mi=today.getMonth()+1,proj=tot/mi*12,left=12-mi;
+    msg=(proj>LIM?t('projOver',{v:money(proj)}):t('projIn',{v:money(proj)}))+(left>0?' '+t('perMonthLeft',{n:left,v:money((LIM-tot)/left)}):'');cls=proj>LIM?'warn':'ok';}
+  else{msg=t('yrIn');cls='ok';}
+  const pj=$('#meiProj');pj.textContent=msg;pj.className='proj '+cls;
+}
+function renderMeiSales(){
+  const y=msYear,man=(S.meiSales||{})[y]||{};
+  $('#msGrid').innerHTML=MM.map(mm=>{const a=msAuto(y,mm);return `<label class="ms"><span>${mName(y+'-'+mm,true)}</span><input inputmode="decimal" data-ms="${mm}" value="${man[mm]!=null?numIn(man[mm]):''}" placeholder="${a?numIn(a):'0,00'}"></label>`;}).join('');
+  $('#msLim').value=numIn(+S.meiLim||81000);
+  renderMeiYear();
 }
 /* ========== folha (bottom sheet) — o "voltar" do celular fecha a folha (kit nav, overlays:#sheet) ========== */
 const sheetEl=()=>$('#sheet');
@@ -223,19 +256,27 @@ function wireDel(box,label,fn){const b=box.querySelector('#sDel');if(!b)return;b
   c.scrollIntoView({block:'end'});};}
 function billSheet(b){
   const isNew=!b;b=b||{name:'',amt:'',day:10};
-  openSheet(`<h3>${isNew?t('billNew'):t('billEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(b.name)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" value="${b.amt?String(b.amt).replace('.',','):''}">`)}${fld('day',t('dueDay'),`<input id="f-day" inputmode="numeric" value="${b.day}">`)}</div>${sheetActs(isNew)}`,box=>{
+  const r=isNew?null:payRec(b,view);
+  const payBox=isNew?'':`<div class="paybox"><b>${t('payH',{m:mName(view)})}</b>`+(r?`<div class="note">${r.s&&r.s>TODAY?'🗓 '+t('schedOn',{d:fmtD(r.s)}):'✓ '+(r.d||r.s?t('paidOn',{d:fmtD(r.d||r.s)}):t('stPaid'))}</div><div class="acts"><button class="btn sec" id="payUndo">${t('dasUndo')}</button></div>`
+    :`${fld('pd',t('payDate'),`<input id="f-pd" type="date" value="${TODAY}">`)}<div class="acts"><button class="btn" id="payNow">✓ ${t('payNow')}</button><button class="btn sec" id="paySched">🗓 ${t('paySched')}</button></div><div class="hint">${t('paySchedHint')}</div>`)+`</div>`;
+  openSheet(`<h3>${isNew?t('billNew'):t('billEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(b.name)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(b.amt)}">`)}${fld('day',t('dueDay'),`<input id="f-day" inputmode="numeric" value="${b.day}">`)}</div>${payBox}${sheetActs(isNew)}`,box=>{
     box.querySelector('#sCan').onclick=()=>closeSheet();
     wireDel(box,b.name,()=>{S.bills=S.bills.filter(x=>x.id!==b.id);});
-    box.querySelector('#sOk').onclick=()=>{const name=box.querySelector('#f-name').value.trim(),amt=parseNum(box.querySelector('#f-amt').value),day=parseInt(box.querySelector('#f-day').value,10);
-      if(!fieldErr(box,'name',name?'':t('errName')))return;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return;if(!fieldErr(box,'day',day>=1&&day<=31?'':t('errDay')))return;
-      if(!isNew)Object.assign(S.bills.find(x=>x.id===b.id),{name,amt,day});else S.bills.push({id:uid(),name,amt,day});commit(t('saved'));closeSheet();};
+    const keep=()=>{const name=box.querySelector('#f-name').value.trim(),amt=parseNum(box.querySelector('#f-amt').value),day=parseInt(box.querySelector('#f-day').value,10);
+      if(!fieldErr(box,'name',name?'':t('errName')))return false;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return false;if(!fieldErr(box,'day',day>=1&&day<=31?'':t('errDay')))return false;
+      if(!isNew)Object.assign(S.bills.find(x=>x.id===b.id),{name,amt,day});else S.bills.push({id:uid(),name,amt,day});return true;};
+    box.querySelector('#sOk').onclick=()=>{if(!keep())return;commit(t('saved'));closeSheet();};
+    const pay=sched=>{const d=box.querySelector('#f-pd').value;if(!fieldErr(box,'pd',d?'':t('errDate')))return;if(!sched&&d>TODAY&&!fieldErr(box,'pd',t('errFuture')))return;if(!keep())return;
+      const p=S.paid[view]=S.paid[view]||{};p[b.id]=sched?{s:d}:{d};commit(sched&&d>TODAY?t('schedOn',{d:fmtD(d)}):t('paidOn',{d:fmtD(d)}));closeSheet();};
+    const pn=box.querySelector('#payNow');if(pn){pn.onclick=()=>pay(false);box.querySelector('#paySched').onclick=()=>pay(true);}
+    const pu=box.querySelector('#payUndo');if(pu)pu.onclick=()=>{delete (S.paid[view]||{})[b.id];commit();closeSheet();};
   });
 }
 function instSheet(i){
   const isNew=!i;i=i||{desc:'',total:'',n:10,start:CUR,cat:'compras'};
   const ms=[-6,-5,-4,-3,-2,-1,0,1,2,3].map(k=>addM(CUR,k));if(!ms.includes(i.start))ms.unshift(i.start);
   const mopts=ms.map(m=>`<option value="${m}" ${m===i.start?'selected':''}>${mName(m)}</option>`).join('');
-  openSheet(`<h3>${isNew?t('instNew'):t('instEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(i.desc)}">`)}<div class="two">${fld('amt',t('total'),`<input id="f-amt" inputmode="decimal" value="${i.total?String(i.total).replace('.',','):''}">`)}${fld('n',t('nParc'),`<input id="f-n" inputmode="numeric" value="${i.n}">`)}</div>${fld('m',t('firstM'),`<select id="f-m">${mopts}</select>`)}${catFields(i.cat)}${sheetActs(isNew)}`,box=>{
+  openSheet(`<h3>${isNew?t('instNew'):t('instEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(i.desc)}">`)}<div class="two">${fld('amt',t('total'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(i.total)}">`)}${fld('n',t('nParc'),`<input id="f-n" inputmode="numeric" value="${i.n}">`)}</div>${fld('m',t('firstM'),`<select id="f-m">${mopts}</select>`)}${catFields(i.cat)}${sheetActs(isNew)}`,box=>{
     bindCat(box);box.querySelector('#sCan').onclick=()=>closeSheet();
     wireDel(box,i.desc,()=>{S.inst=S.inst.filter(x=>x.id!==i.id);});
     box.querySelector('#sOk').onclick=()=>{const desc=box.querySelector('#f-name').value.trim(),total=parseNum(box.querySelector('#f-amt').value),n=parseInt(box.querySelector('#f-n').value,10),start=box.querySelector('#f-m').value;
@@ -244,14 +285,19 @@ function instSheet(i){
       if(!isNew)Object.assign(S.inst.find(x=>x.id===i.id),{desc,total,n,start,cat});else S.inst.push({id:uid(),desc,total,n,start,cat});commit(t('saved'));closeSheet();};
   });
 }
+const dateFlds=(d,sched,due)=>`<label class="chk"><input type="checkbox" id="f-sch" ${sched?'checked':''}> ${t('schedBank')}</label><div class="two">${fld('dt',t(sched?'schedDate':'payDate2'),`<input id="f-dt" type="date" value="${d}">`)}${fld('due',t('dueDate'),`<input id="f-due" type="date" value="${due||''}">`)}</div>`;
+function bindDate(box){const c=box.querySelector('#f-sch');c.onchange=()=>{box.querySelector('#w-dt label').textContent=t(c.checked?'schedDate':'payDate2');fieldErr(box,'dt','');};}
+function readDate(box){const d=box.querySelector('#f-dt').value,sched=box.querySelector('#f-sch').checked,due=box.querySelector('#f-due').value;
+  if(!fieldErr(box,'dt',d?'':t('errDate')))return null;if(!sched&&d>TODAY&&!fieldErr(box,'dt',t('errFuture')))return null;return {d,sched,due};}
+const setDate=(e,x)=>{e.d=x.d;if(x.sched)e.sched=true;else delete e.sched;if(x.due)e.due=x.due;else delete e.due;return e;};
 function entrySheet(e){
-  openSheet(`<h3>${t('entryEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(e.desc)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" value="${String(e.amt).replace('.',',')}">`)}${fld('ty','&nbsp;',`<select id="f-ty"><option value="out" ${e.type==='out'?'selected':''}>${t('expense')}</option><option value="in" ${e.type==='in'?'selected':''}>${t('income')}</option></select>`)}</div>${catFields(e.cat)}${sheetActs(false)}`,box=>{
-    bindCat(box);box.querySelector('#sCan').onclick=()=>closeSheet();
+  openSheet(`<h3>${t('entryEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(e.desc)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(e.amt)}">`)}${fld('ty','&nbsp;',`<select id="f-ty"><option value="out" ${e.type==='out'?'selected':''}>${t('expense')}</option><option value="in" ${e.type==='in'?'selected':''}>${t('income')}</option></select>`)}</div>${dateFlds(e.d,e.sched,e.due)}${catFields(e.cat)}${sheetActs(false)}`,box=>{
+    bindCat(box);bindDate(box);box.querySelector('#sCan').onclick=()=>closeSheet();
     wireDel(box,e.desc,()=>{S.entries=S.entries.filter(x=>x.id!==e.id);Object.keys(S.das).forEach(m=>{if(S.das[m].entryId===e.id)delete S.das[m];});});
     box.querySelector('#sOk').onclick=()=>{const desc=box.querySelector('#f-name').value.trim(),amt=parseNum(box.querySelector('#f-amt').value);
       if(!fieldErr(box,'name',desc?'':t('errName')))return;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return;
-      const cat=readCat(box);if(!cat)return;
-      Object.assign(e,{desc,amt,type:box.querySelector('#f-ty').value,cat});commit(t('saved'));closeSheet();};
+      const x=readDate(box);if(!x)return;const cat=readCat(box);if(!cat)return;
+      setDate(Object.assign(e,{desc,amt,type:box.querySelector('#f-ty').value,cat}),x);commit(t('saved'));closeSheet();};
   });
 }
 function commit(msg){save();render();if(msg)toast(msg);}
@@ -287,16 +333,16 @@ function readSheet(r){
   QScan.stop();
   const name=billName(r),cat=r.kind==='pix'?guessCat(r.name,false):r.cat;
   const info=[r.due?t('billDue',{d:fmtD(r.due)}):'',r.amt?'':t('billNoAmt')].filter(Boolean);
-  openSheet(`<h3>${t('billRead')}</h3>${info.length?`<div class="readinfo">${info.map(esc).join('<br>')}</div>`:''}${fld('name',t('name'),`<input id="f-name" value="${esc(name)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${r.amt?r.amt.toFixed(2).replace('.',','):''}">`)}${fld('dt',t('billPayDate'),`<input id="f-dt" type="date" value="${TODAY}">`)}</div>${catFields(cat)}<div class="acts"><button class="btn sec" id="sCan">${t('cancel')}</button><button class="btn" id="sOk">${t('billAsExp')}</button></div><button class="linkbtn" id="sFix">${t('billAsFixed')}</button>`,box=>{
-    bindCat(box);box.querySelector('#sCan').onclick=()=>closeSheet();
+  openSheet(`<h3>${t('billRead')}</h3>${info.length?`<div class="readinfo">${info.map(esc).join('<br>')}</div>`:''}${fld('name',t('name'),`<input id="f-name" value="${esc(name)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(r.amt)}">`)}</div>${dateFlds(TODAY,false,r.due)}${catFields(cat)}<div class="acts"><button class="btn sec" id="sCan">${t('cancel')}</button><button class="btn" id="sOk">${t('billAsExp')}</button></div><button class="linkbtn" id="sFix">${t('billAsFixed')}</button>`,box=>{
+    bindCat(box);bindDate(box);box.querySelector('#sCan').onclick=()=>closeSheet();
     const read=()=>{const desc=box.querySelector('#f-name').value.trim(),amt=parseNum(box.querySelector('#f-amt').value);
       if(!fieldErr(box,'name',desc?'':t('errName')))return null;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return null;return {desc,amt};};
-    box.querySelector('#sOk').onclick=()=>{const v=read();if(!v)return;const d=box.querySelector('#f-dt').value;if(!fieldErr(box,'dt',d?'':t('errDate')))return;
+    box.querySelector('#sOk').onclick=()=>{const v=read();if(!v)return;const x=readDate(box);if(!x)return;
       const c=readCat(box);if(!c)return;
-      S.entries.push({id:uid(),d,amt:v.amt,type:'out',cat:c,desc:v.desc,scope:S.mei?qScope:'p'});view=d.slice(0,7);
+      S.entries.push(setDate({id:uid(),amt:v.amt,type:'out',cat:c,desc:v.desc,scope:S.mei?qScope:'p'},x));view=x.d.slice(0,7);
       commit(t('added',{d:v.desc,v:'−'+money(v.amt)}));closeSheet();};
     box.querySelector('#sFix').onclick=()=>{const v=read();if(!v)return;
-      S.bills.push({id:uid(),name:v.desc,amt:v.amt,day:r.due?+r.due.slice(8):today.getDate()});commit(t('saved'));closeSheet();};
+      const due=box.querySelector('#f-due').value||r.due;S.bills.push({id:uid(),name:v.desc,amt:v.amt,day:due?+due.slice(8):today.getDate()});commit(t('saved'));closeSheet();};
     if(!r.amt)setTimeout(()=>{const a=box.querySelector('#f-amt');a&&a.focus();},250);
   });
 }
@@ -337,11 +383,12 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#gGo')){const i=guideSteps().indexOf(false);if(i===0){$('#q').value='+';$('#q').focus();$('#quickCard').scrollIntoView({block:'center'});}else if(i===1)billSheet();else{goTab('inst',true);instSheet();}return;}
   if(e.target.closest('#gSkip')){S.guideOff=true;commit();return;}
   if(e.target.closest('#dasSave')){const box=$('#dasCard');const amt=parseNum(box.querySelector('#f-dasamt').value),due=parseInt(box.querySelector('#f-dasdue').value,10),date=box.querySelector('#f-dasdate').value;
-    if(!fieldErr(box,'dasamt',amt>0?'':t('errVal')))return;if(!fieldErr(box,'dasdue',due>=1&&due<=31?'':t('errDay')))return;if(!fieldErr(box,'dasdate',date?'':t('errDate')))return;
-    S.dasCfg={amt,due};const id=uid();S.entries.push({id,d:date,amt,type:'out',cat:'imposto',desc:'DAS',scope:'m'});S.das[CUR]={amt,date,entryId:id};commit(t('saved'));return;}
+    if(!fieldErr(box,'dasamt',amt>0?'':t('errVal')))return;if(!fieldErr(box,'dasdue',due>=1&&due<=31?'':t('errDay')))return;if(!fieldErr(box,'dasdate',date?'':t('errDate')))return;const sched=box.querySelector('#f-dassch').checked;if(!sched&&date>TODAY&&!fieldErr(box,'dasdate',t('errFuture')))return;
+    S.dasCfg={amt,due};const id=uid();const en={id,d:date,amt,type:'out',cat:'imposto',desc:'DAS',scope:'m'};if(sched)en.sched=true;S.entries.push(en);S.das[CUR]={amt,date,entryId:id,sched};commit(t('saved'));return;}
   if(e.target.closest('#dasUndo')){const r=S.das[CUR];if(r){S.entries=S.entries.filter(x=>x.id!==r.entryId);delete S.das[CUR];}commit();return;}
   if(e.target.closest('#sheet'))return; // dentro da folha: cada botão tem o seu
-  if(el=g('data-pay')){const p=S.paid[view]=S.paid[view]||{};p[el.dataset.pay]=!p[el.dataset.pay];commit();return;}
+  if(e.target.closest('#billsDone')){showPaid=!showPaid;render();return;}
+  if(el=g('data-msy')){msYear=String(+msYear+(+el.dataset.msy));renderMeiSales();return;}
   if(el=g('data-bill')){billSheet(S.bills.find(b=>b.id===el.dataset.bill));return;}
   if(el=g('data-entry')){const x=S.entries.find(y=>y.id===el.dataset.entry);if(x)entrySheet(x);return;}
   if(el=g('data-inst')){const x=S.inst.find(y=>y.id===el.dataset.inst);if(x)instSheet(x);return;}
@@ -350,7 +397,11 @@ document.addEventListener('click',async e=>{
   if(el=g('data-tab')){goTab(el.dataset.tab,true);return;}
 });
 /* mudar o dia/valor do DAS já guarda (mesmo sem pagar) */
-document.addEventListener('change',e=>{if(!S)return;if(e.target.id==='f-dasdue'){const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.dasCfg.due=v;commit();}}if(e.target.id==='f-dasamt'){const v=parseNum(e.target.value);if(v>0){S.dasCfg.amt=v;save();}}});
+document.addEventListener('input',e=>{if(!S)return;const mm=e.target.dataset&&e.target.dataset.ms;if(!mm)return;const v=e.target.value.trim(),n=parseNum(v);
+  S.meiSales=S.meiSales||{};const o=S.meiSales[msYear]=S.meiSales[msYear]||{};if(!v)delete o[mm];else if(n>=0)o[mm]=n;else return;save();renderMeiYear();});
+document.addEventListener('focusout',e=>{const el=e.target;if(el.tagName==='INPUT'&&el.inputMode==='decimal'&&el.value.trim()){const n=parseNum(el.value);if(n>=0)el.value=numIn(n);}}); // 금액 칸은 나가면 52,30 꼴로
+document.addEventListener('change',e=>{if(!S)return;if(e.target.id==='f-dassch'){const b=$('#dasCard');b.querySelector('#w-dasdate label').textContent=t(e.target.checked?'schedDate':'dasDate');b.querySelector('#dasSave').textContent=t(e.target.checked?'dasSaveSched':'dasSave');fieldErr(b,'dasdate','');}
+  if(e.target.id==='msLim'){const v=parseNum(e.target.value);if(v>0){S.meiLim=v;save();renderMeiYear();}}if(e.target.id==='f-dasdue'){const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.dasCfg.due=v;commit();}}if(e.target.id==='f-dasamt'){const v=parseNum(e.target.value);if(v>0){S.dasCfg.amt=v;save();}}});
 /* ========== cópia de segurança (.json) — linhas "Seus dados" do Mais (kit 1.4 data:{backup,restore,wipe}) ========== */
 function backupOut(){
   if(!S)return;S.lastBackup=Date.now();

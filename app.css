@@ -158,3 +158,20 @@ nav button .bdg.on{display:grid}
 .cam .aim{position:absolute;left:6%;right:6%;top:28%;bottom:28%;border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
 .cam .aim::after{content:'';position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff5a36}
 .readinfo{background:var(--newT);border:1.5px solid var(--newB);color:var(--new);font-weight:700;font-size:14px;border-radius:10px;padding:10px 12px;margin:4px 0 10px}
+
+/* v1.2 [KIL 1214]: 고정 지출 내기·예약, 날짜 칸, MEI 달별 판매액 */
+.paybox{background:var(--surf2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:6px 0 10px}
+.paybox>b{display:block;margin-bottom:6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:4px 0 8px;min-height:40px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+.empty.ok{color:var(--green);font-weight:700}
+.row .txt .sch{font-style:normal;color:var(--wait);font-weight:700}
+.status.wait{background:var(--waitT);color:var(--wait)}
+.yrh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.yrh .ib{width:40px;height:40px}
+.proj{font-size:13px;font-weight:700;margin:6px 0 10px}.proj.ok{color:var(--green)}.proj.warn{color:var(--new)}.proj.bad{color:var(--red)}
+.msgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.ms{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--t2)}
+.ms input{width:100%;min-width:0;height:42px;padding:0 8px;font-size:14px;text-align:right;border-radius:10px;border:1px solid var(--bd2);background:var(--surf)}
+.fld.lim{margin-top:8px}
+.row .txt .tag{white-space:nowrap} /* 표는 한 덩어리 [1214] */

@@ -188,3 +188,44 @@ billBad:'数字对不上。请确认复制了整行。',boletoOf:'Boleto {b}',
 segCity:'市政府（IPTU、税费）',segWater:'水费',segPower:'电 / 燃气',segTel:'电话 / 网络',segGov:'政府收费',segCarne:'Carnê（分期单）',segFine:'交通罚款',segOther:'账单'}
 };
 for(const l in T3)Object.assign(T[l],T3[l]);
+/* v1.2 — pagar dentro do Editar, agendado no banco, vencimento, seguro, vendas MEI por mês [KIL 1214] */
+const T4={
+pt:{c_seguro:'Seguros',billsSub2:'Para pagar, toque em ✎ Editar e escolha "Paguei" ou "Agendei". O que foi pago sai da lista.',dueD:'vence dia {d}',stSched:'AGENDADA {d}',
+billsDoneShow:'Ver pagas ({n})',billsDoneHide:'Esconder pagas',billsAllDone:'Todas as contas fixas do mês estão pagas.',
+payH:'Pagar em {m}',payDate:'Data',payNow:'Paguei',paySched:'Agendei no banco',paySchedHint:'Marcou no app do banco para pagar num dia? Toque em "Agendei no banco". Nesse dia ela passa para paga.',
+paidOn:'Paga em {d}',schedOn:'Agendada para {d}',schedBank:'Agendei no app do banco',schedDate:'Data agendada',payDate2:'Data do pagamento',dueDate:'Vencimento (se tiver)',dueShort:'vence {d}',schedTag:'agendado',
+errFuture:'Escolha hoje ou uma data passada. Se for futura, marque "Agendei no app do banco".',dasSchedTxt:'Agendado para {d} · {v}',dasSaveSched:'Agendei — salvar',
+meiYearY:'Vendas MEI de {y}',msHint:'Escreva quanto vendeu em cada mês. Mês vazio soma sozinho o que você anotou como MEI (número cinza).',meiLim:'Limite do ano',
+projIn:'Nesse ritmo o ano fecha em {v} — dentro do limite.',projOver:'Nesse ritmo o ano fecha em {v} — vai passar do limite.',perMonthLeft:'Nos {n} meses que faltam, dá para vender em média {v} por mês.',overNow:'Passou do limite em {v}.',yrIn:'Dentro do limite.'},
+es:{c_seguro:'Seguros',billsSub2:'Para pagar, toca ✎ Editar y elige "Pagué" o "Programé". Lo pagado sale de la lista.',dueD:'vence el día {d}',stSched:'PROGRAMADA {d}',
+billsDoneShow:'Ver pagadas ({n})',billsDoneHide:'Ocultar pagadas',billsAllDone:'Todas las cuentas fijas del mes están pagadas.',
+payH:'Pagar en {m}',payDate:'Fecha',payNow:'Pagué',paySched:'Programé en el banco',paySchedHint:'¿La programaste en la app del banco para un día? Toca "Programé en el banco". Ese día pasa a pagada.',
+paidOn:'Pagada el {d}',schedOn:'Programada para el {d}',schedBank:'La programé en la app del banco',schedDate:'Fecha programada',payDate2:'Fecha del pago',dueDate:'Vencimiento (si hay)',dueShort:'vence {d}',schedTag:'programado',
+errFuture:'Elige hoy o una fecha pasada. Si es futura, marca "La programé en la app del banco".',dasSchedTxt:'Programado para el {d} · {v}',dasSaveSched:'Programé — guardar',
+meiYearY:'Ventas MEI de {y}',msHint:'Escribe cuánto vendiste cada mes. Un mes vacío suma solo lo que anotaste como MEI (número gris).',meiLim:'Límite del año',
+projIn:'A este ritmo el año cierra en {v} — dentro del límite.',projOver:'A este ritmo el año cierra en {v} — va a pasar el límite.',perMonthLeft:'En los {n} meses que faltan, puedes vender en promedio {v} por mes.',overNow:'Pasaste el límite por {v}.',yrIn:'Dentro del límite.'},
+en:{c_seguro:'Insurance',billsSub2:'To pay, tap ✎ Edit and choose "Paid" or "Scheduled". Paid bills leave the list.',dueD:'due on the {d}th',stSched:'SCHEDULED {d}',
+billsDoneShow:'Show paid ({n})',billsDoneHide:'Hide paid',billsAllDone:'All fixed bills this month are paid.',
+payH:'Pay in {m}',payDate:'Date',payNow:'Paid',paySched:'Scheduled at the bank',paySchedHint:'Set a payment date in your bank app? Tap "Scheduled at the bank". On that day it turns into paid.',
+paidOn:'Paid on {d}',schedOn:'Scheduled for {d}',schedBank:'I scheduled it in my bank app',schedDate:'Scheduled date',payDate2:'Payment date',dueDate:'Due date (if any)',dueShort:'due {d}',schedTag:'scheduled',
+errFuture:'Pick today or a past date. If it is in the future, tick "I scheduled it in my bank app".',dasSchedTxt:'Scheduled for {d} · {v}',dasSaveSched:'Scheduled — save',
+meiYearY:'MEI sales {y}',msHint:'Type what you sold each month. An empty month adds up what you logged as MEI (grey number).',meiLim:'Yearly limit',
+projIn:'At this pace the year ends at {v} — within the limit.',projOver:'At this pace the year ends at {v} — over the limit.',perMonthLeft:'In the {n} months left you can sell {v} a month on average.',overNow:'Over the limit by {v}.',yrIn:'Within the limit.'},
+ko:{c_seguro:'보험',billsSub2:'낼 때는 ✎ 수정을 눌러 "냈어요"나 "예약했어요"를 고르세요. 낸 것은 목록에서 빠져요.',dueD:'마감 {d}일',stSched:'예약 {d}',
+billsDoneShow:'낸 것 보기 ({n})',billsDoneHide:'낸 것 숨기기',billsAllDone:'이번 달 고정 지출을 모두 냈어요.',
+payH:'{m} 내기',payDate:'날짜',payNow:'냈어요',paySched:'은행에 예약했어요',paySchedHint:'은행 앱에서 내는 날을 정해 두었으면 "은행에 예약했어요". 그 날이 되면 낸 것으로 바뀌어요.',
+paidOn:'{d} 에 냈어요',schedOn:'{d} 에 나가게 예약했어요',schedBank:'은행 앱으로 예약했어요',schedDate:'예약 날짜',payDate2:'낸 날짜',dueDate:'마감일(있으면)',dueShort:'마감 {d}',schedTag:'예약',
+errFuture:'오늘이나 지난 날짜를 고르세요. 앞날이면 "은행 앱으로 예약했어요"를 켜세요.',dasSchedTxt:'{d} 에 나가게 예약 · {v}',dasSaveSched:'예약했어요 — 저장',
+meiYearY:'{y}년 MEI 판매액',msHint:'달마다 판매액을 적으세요. 빈 달은 MEI 로 적은 수입을 저절로 더해요(회색 숫자).',meiLim:'1년 한도',
+projIn:'이 속도면 올해 {v} — 한도 안이에요.',projOver:'이 속도면 올해 {v} — 한도를 넘을 것 같아요.',perMonthLeft:'남은 {n}달 동안 한 달에 평균 {v}까지 팔 수 있어요.',overNow:'한도를 {v} 넘었어요.',yrIn:'한도 안이에요.'},
+zh:{c_seguro:'保险',billsSub2:'付款时点 ✎ 编辑，选"已付"或"已预约"。付过的会从列表移走。',dueD:'每月{d}日到期',stSched:'已预约 {d}',
+billsDoneShow:'查看已付（{n}）',billsDoneHide:'隐藏已付',billsAllDone:'本月固定支出已全部付清。',
+payH:'{m} 付款',payDate:'日期',payNow:'已付',paySched:'已在银行预约',paySchedHint:'在银行应用里设好了付款日？点"已在银行预约"。到那天会变成已付。',
+paidOn:'{d} 已付',schedOn:'预约在 {d} 扣款',schedBank:'我在银行应用里预约了',schedDate:'预约日期',payDate2:'付款日期',dueDate:'到期日（如有）',dueShort:'{d} 到期',schedTag:'预约',
+errFuture:'请选今天或以前的日期。如果是以后的日期，请勾选"我在银行应用里预约了"。',dasSchedTxt:'预约在 {d} 扣款 · {v}',dasSaveSched:'已预约 — 保存',
+meiYearY:'{y} 年 MEI 销售额',msHint:'填写每个月卖了多少。空着的月份会自动加上记为 MEI 的收入（灰色数字）。',meiLim:'年度上限',
+projIn:'照这个速度，全年约 {v} — 在上限内。',projOver:'照这个速度，全年约 {v} — 会超过上限。',perMonthLeft:'剩下的 {n} 个月，平均每月最多可卖 {v}。',overNow:'已超过上限 {v}。',yrIn:'在上限内。'}
+};
+for(const l in T4)Object.assign(T[l],T4[l]);
+{const o=CATS.outros;delete CATS.outros;CATS.seguro='#3d7d8f';CATS.outros=o;} // 보험은 기타 앞에 [KIL 1214]
+KW.splice(1,0,['seguro',/seguro|ap[oó]lice|insurance|보험|保险/i]);
