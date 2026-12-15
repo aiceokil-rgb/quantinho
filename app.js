@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.2.1';
+const VERSION='1.2.2';
 /* ========== estado ========== */
 let S=null, lang, view, scope='all', qScope='p', curTab='home', showPaid=false, msYear=String(new Date().getFullYear());
 const today=new Date();
@@ -166,7 +166,7 @@ function render(){
       +(done.length?`<button class="linkbtn" id="billsDone">${showPaid?t('billsDoneHide'):t('billsDoneShow',{n:done.length})}</button>${showPaid?done.map(row).join(''):''}`:'');
   }
   // lançamentos (+ parcelas do mês) — linha tocável e botão ✎ Editar visível
-  const rows=c.es.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="row" data-entry="${e.id}">${dot(e.cat)}<div class="txt"><b>${esc(e.desc)}${S.mei&&e.scope==='m'?'<span class="tag">MEI</span>':''}</b><span>${dName(e.d)}${e.sched?` · <i class="sch">🗓 ${t('schedTag')}</i>`:''}${e.due?' · '+t('dueShort',{d:dShort(e.due)}):''} · ${e.cat==='outros'?`${catName('outros')} · <span class="cat-link">✎ ${t('changeCat')}</span>`:esc(catName(e.cat))}</span></div><div class="amt ${e.type==='in'?'in':'out'}">${e.type==='in'?'+':'−'}${money(e.amt)}</div><button class="edit" data-entry="${e.id}">✎ ${t('edit')}</button></div>`);
+  const rows=c.es.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="row" data-entry="${e.id}">${dot(e.cat)}<div class="txt"><b>${esc(e.desc)}${S.mei&&e.scope==='m'?'<span class="tag">MEI</span>':''}</b><span>${dName(e.d)}${e.sched?` · <i class="sch">🗓 ${t('schedTag')}</i>`:''}${e.due?' · '+t('dueShort',{d:dShort(e.due)}):''} · ${e.cat==='outros'?`${catName('outros')} · <span class="cat-link">✎ ${t('changeCat')}</span>`:esc(catName(e.cat))}</span></div><div class="amt ${e.type==='in'?'in':'out'}">${e.type==='in'?'+':'−'}${money(e.amt)}</div><button class="edit" data-entry="${e.id}">✎ ${t('edit')}</button></div>`);
   if(scope!=='m')S.inst.forEach(i=>{const k2=diffM(i.start,view);if(k2>=0&&k2<i.n)rows.push(`<div class="row" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}<span class="tag">${k2+1}/${i.n}</span></b><span>${t('kInst')}</span></div><div class="amt warn">−${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`);});
   $('#entries').innerHTML=rows.length?rows.join(''):`<div class="empty">${t('noEntries')}</div>`;
   // parcelas
@@ -174,7 +174,7 @@ function render(){
   $('#instBars').innerHTML=ms.map((m,i)=>{const r=avg?vals[i]/avg:0;return `<div class="bar"><em>${vals[i]?money(vals[i]).replace(/^R\$\s*/,''):''}</em><i class="${r>.3?'vhi':r>.15?'hi':''}" style="height:${Math.round(vals[i]/mx*100)}%"></i><small>${mName(m,true)}</small></div>`;}).join('');
   const nm=addM(CUR,1);
   $('#instNote').textContent=avg?t('instNote',{m:mName(nm,true),v:money(vals[1]),p:pct(vals[1]/avg)}):t('instNoteNo');
-  $('#instList').innerHTML=S.inst.length?S.inst.map(i=>{const k2=Math.min(i.n,Math.max(0,diffM(i.start,CUR)+1));const leftV=i.total/i.n*(i.n-k2);return `<div class="row" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}</b><span>${t('of',{k:k2,n:i.n})} · ${t('left2',{v:money(leftV)})} · ${t('ends',{m:mName(addM(i.start,i.n-1),true)})}</span></div><div class="amt">${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`;}).join(''):`<div class="empty">${t('noInst')}</div>`;
+  $('#instList').innerHTML=S.inst.length?S.inst.map(i=>{const k2=Math.min(i.n,Math.max(0,diffM(i.start,CUR)+1));const leftV=i.total/i.n*(i.n-k2);return `<div class="row" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}</b><span>${t('of',{k:k2,n:i.n})} · ${t('left2',{v:money(leftV)})} · ${t('ends',{m:mName(addM(i.start,i.n-1),true)})}</span></div><div class="amt">${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`;}).join(''):`<div class="empty">${t('noInst')}</div>`;
   // MEI
   $('#meiTog').classList.toggle('on',S.mei);$('#meiBody').style.display=S.mei?'block':'none';
   renderDas();
