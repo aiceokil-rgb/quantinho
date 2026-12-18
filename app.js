@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.3.2';
+const VERSION='1.3.3';
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
@@ -184,7 +184,7 @@ function render(){
   let okF={all:x=>true,in:x=>x.f==='in',out:x=>x.f==='out'||x.f==='inst',sched:x=>x.f==='sched',inst:x=>x.f==='inst'}[recF]||(x=>true);
   const cmp={order:(a,b)=>b.ix-a.ix,new:(a,b)=>b.d.localeCompare(a.d)||b.ix-a.ix,old:(a,b)=>a.d.localeCompare(b.d)||a.ix-b.ix,amt:(a,b)=>b.amt-a.amt}[recSort]||((a,b)=>b.ix-a.ix);
   if(lastNew){const it=items.find(x=>x.id===lastNew);if(it&&!okF(it)){recF='all';LSS('quantinho_recF',recF);okF=x=>true;}} // 방금 적은 것이 보기에 가려지면 전체로 — 적은 것을 눈으로 확인 [KIL 1218]
-  const shown=items.filter(okF).sort(cmp);
+  const shown=items.filter(okF).sort((a,b)=>(b.id===lastNew)-(a.id===lastNew)||cmp(a,b)); // 방금 적은 것은 어떤 정렬이든 맨 위(다음 손짓까지)
   $('#recSort').innerHTML=[['order','soOrder'],['new','soNew'],['old','soOld'],['amt','soAmt']].map(([v,k])=>`<option value="${v}" ${recSort===v?'selected':''}>${t(k)}</option>`).join('');
   $('#recF').innerHTML=[['all','fAll'],['in','fIn'],['out','fOut'],['sched','fSched']].concat(isM?[]:[['inst','fInst']]).map(([v,k])=>`<option value="${v}" ${recF===v?'selected':''}>${t(k)}</option>`).join('');
   $('#recSort').setAttribute('aria-label',t('recSortL'));$('#recF').setAttribute('aria-label',t('recFL'));
