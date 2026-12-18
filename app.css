@@ -139,12 +139,12 @@ nav button .bdg.on{display:grid}
 .sheet .q{font-size:16px;font-weight:600;margin:4px 0 14px;line-height:1.5}
 .sheet .confirm{background:var(--redT);border-radius:12px;padding:12px;margin-top:10px}
 .sheet .confirm p{margin:0 0 10px;font-weight:600;color:var(--red)}
-.upd{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:40;display:none;justify-content:center;padding:0 10px 8px}
-.upd.on{display:flex}
-.upd .in3{max-width:460px;width:100%;background:var(--new);color:var(--onNew);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.upd b{flex:1;font-size:15px;line-height:1.35}
-.upd .btn{background:#fff;color:#a34c00}
-.upd .x{background:none;border:0;color:var(--onNew);font-size:13px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.upd-band{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:40;min-height:60px;display:none;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:#0B3B36;color:#fff;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+.upd-band.on{display:flex}
+.upd-band .upd-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}.upd-band .upd-t b{font-size:15px}.upd-band .upd-t span{font-size:13px;opacity:.85}
+.upd-band .upd-go{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:12px;background:#FB923C;color:#1C0A00;font-weight:700;font-size:15px;font-family:inherit;white-space:nowrap;cursor:pointer}
+.upd-band .upd-go:disabled{opacity:.8}
+.upd-band .upd-x{flex:none;width:32px;height:32px;border:0;background:none;color:#fff;opacity:.7;font-size:20px;line-height:1;cursor:pointer;align-self:flex-start}
 .off{display:none;background:var(--waitT);color:var(--t2);border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 10px}
 .off.on{display:block}
 .foot{text-align:center;font-size:12px;color:var(--t3);margin:18px 0 0}
@@ -177,3 +177,23 @@ nav button .bdg.on{display:grid}
 .row .txt .tag{white-space:nowrap} /* 표는 한 덩어리 [1214] */
 /* 안드로이드 크롬 키보드가 창 아래 단추를 덮지 않게: 창 아래 단추 줄은 붙어 있게 [AppDev 공통 1214] */
 .sheet #sActs,.sheet .acts.stick{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--surf);margin:10px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);z-index:2}
+/* 개인 / MEI 탭 [KIL 1218] — 개인 초록, MEI 남색으로 한눈에 구분 */
+:root{--mei:#3550b8;--meiT:#eef1fc;--meiB:#b9c4ef}
+:root[data-theme=dark]{--mei:#93a8ff;--meiT:#1b2140;--meiB:#3a4680}
+.scopetabs{display:flex;gap:8px;margin:0 0 10px}
+.stab{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 12px;border:2px solid var(--bd);border-radius:14px;background:var(--surf);color:var(--t1);cursor:pointer;text-align:left;min-height:64px}
+.stab b{font-size:16px}.stab small{font-size:12px;color:var(--t3)}.stab em{font-style:normal;font-weight:700;font-size:14px;margin-top:2px;color:var(--t2)}.stab em.neg{color:var(--red)}
+.stab.p.on{border-color:var(--green);background:var(--greenT)}.stab.p.on b{color:var(--green2)}
+.stab.m.on{border-color:var(--mei);background:var(--meiT)}.stab.m.on b{color:var(--mei)}
+.hero.mei{border:2px solid var(--meiB);background:linear-gradient(var(--meiT),var(--surf) 60%)}
+.qwho{font-size:13px;font-weight:700;color:var(--green2);margin:0 2px 6px}
+body.sc-m .qwho{color:var(--mei)}
+body.sc-m #quickCard{border:2px solid var(--meiB)}
+body.sc-m #qGo{background:var(--mei);color:#fff}
+/* 기록 정렬·보기 */
+h2.rech{flex-wrap:wrap}
+.recopt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.recopt select{min-height:36px;max-width:150px;border:1px solid var(--bd);border-radius:999px;background:var(--surf);color:var(--t1);padding:0 10px;font-size:13px;font-family:inherit}
+.row.fresh{animation:fresh 3.5s ease-out}
+@keyframes fresh{0%,40%{background:var(--greenT);box-shadow:inset 4px 0 0 var(--green)}100%{background:transparent;box-shadow:none}}
+body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버전 띠 위로 (OrcaPix 처럼) */

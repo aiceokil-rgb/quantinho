@@ -1,9 +1,11 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.2.2';
+const VERSION='1.3.0';
 /* ========== estado ========== */
-let S=null, lang, view, scope='all', qScope='p', curTab='home', showPaid=false, msYear=String(new Date().getFullYear());
+const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
+// 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
+let S=null, lang, view, scope=LSG('quantinho_scope','p')==='m'?'m':'p', recSort=LSG('quantinho_recSort','order'), recF=LSG('quantinho_recF','all'), lastNew=null, curTab='home', showPaid=false, msYear=String(new Date().getFullYear());
 const today=new Date();
 const pad=n=>String(n).padStart(2,'0');
 const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -105,13 +107,13 @@ function parseQuick(raw){
   return {amt,desc,cat,isIn,n};
 }
 /* ========== cálculos ========== */
-const inScope=e=>scope==='all'||!S.mei||e.scope===scope;
+const inScope=(e,sc=scope)=>!S.mei||(e.scope||'p')===sc;
 function instAmt(m){let v=0;S.inst.forEach(i=>{const k=diffM(i.start,m);if(k>=0&&k<i.n)v+=i.total/i.n;});return v;}
-function monthCalc(m){
-  const es=S.entries.filter(e=>e.d.slice(0,7)===m&&inScope(e));
+function monthCalc(m,sc=scope){
+  const es=S.entries.filter(e=>e.d.slice(0,7)===m&&inScope(e,sc));
   const inc=es.filter(e=>e.type==='in').reduce((a,e)=>a+e.amt,0);
   const out=es.filter(e=>e.type==='out').reduce((a,e)=>a+e.amt,0);
-  const pers=scope!=='m';
+  const pers=!S.mei||sc!=='m';
   const bills=pers?S.bills.reduce((a,b)=>a+b.amt,0):0;
   const inst=pers?instAmt(m):0;
   return {es,inc,out,bills,inst,left:inc-out-bills-inst};
@@ -129,8 +131,12 @@ function dot(cat){return `<span class="dot" style="background:${catColor(cat)}">
 function render(){
   if(!S)return;
   $('#demo').style.display=S.sample?'flex':'none';
-  $('#scopeChips').innerHTML=S.mei?['all','p','m'].map(k=>`<button class="chip ${scope===k?'on':''}" data-scope="${k}">${t(k==='all'?'all':k==='p'?'scopeP':'scopeM')}</button>`).join(''):'';
-  $('#qScope').innerHTML=S.mei?['p','m'].map(k=>`<button class="chip ${qScope===k?'on':''}" data-qscope="${k}">${t(k==='p'?'scopeP':'scopeM')}</button>`).join(''):'';
+  // 개인 / MEI 탭: 탭마다 이번 달 남는 돈을 작게 — 두 쪽을 한눈에 [KIL 1218]
+  const isM=S.mei&&scope==='m';
+  $('#scopeTabs').style.display=S.mei?'flex':'none';
+  if(S.mei)$('#scopeTabs').innerHTML=['p','m'].map(k=>{const v=monthCalc(view,k).left;return `<button class="stab ${k} ${scope===k?'on':''}" role="tab" aria-selected="${scope===k}" data-scope="${k}"><b>${k==='p'?'👤':'💼'} ${t(k==='p'?'scopeP':'scopeM')}</b><small>${t(k==='p'?'tabPSub':'tabMSub')}</small><em class="${v<0?'neg':''}">${money(v)}</em></button>`;}).join('');
+  document.body.classList.toggle('sc-m',isM);
+  $('#qWho').style.display=S.mei?'block':'none';$('#qWho').textContent=(isM?'💼 ':'👤 ')+t(isM?'writeM':'writeP');
   // primeiros passos (não aparece no exemplo): um próximo passo + barra
   const g=$('#guide'),st=guideSteps(),k=st.filter(Boolean).length,nowI=st.indexOf(false);
   const showGuide=!S.sample&&!S.guideOff&&view===CUR&&nowI>=0;
@@ -140,7 +146,7 @@ function render(){
   }
   const pulse=(showGuide&&nowI===0)||(!S.sample&&view===CUR&&!S.entries.some(e=>e.d.slice(0,7)===CUR));
   $('#here').classList.toggle('on',pulse);$('#quickBox').classList.toggle('pulse',pulse);
-  const ph=view>CUR?'phFut':(S.mei&&qScope==='m')?'phM':!S.entries.some(e=>e.type==='in'&&e.d.slice(0,7)===view)?'ph1':'ph2';
+  const ph=view>CUR?'phFut':isM?'phM':!S.entries.some(e=>e.type==='in'&&e.d.slice(0,7)===view)?'ph1':'ph2';
   $('#q').placeholder=t(ph);$('#qHint').textContent=t('qHint');$('#qCamHint').textContent=t('qCamHint');$('#qCam').setAttribute('aria-label',t('qCam'));
   // início
   $('#mName').textContent=mName(view);
@@ -153,9 +159,14 @@ function render(){
   else{const d=dim(CUR)-today.getDate()+1;pd=esc(t('perDay',{v:'\u0001',d})).replace('\u0001','<b>'+money(c.left/d)+'</b>');}
   $('#perDay').innerHTML=pd;
   $('#kIn').textContent=money(c.inc);$('#kOut').textContent=money(c.out);$('#kBills').textContent=money(c.bills);$('#kInst').textContent=money(c.inst);
+  // MEI 탭: 같은 칸에 사업 숫자(판매·비용·DAS·올해 판매)
+  $('#lLeft').textContent=t(isM?'leftLblM':'leftLbl');$('#lIn').textContent=t(isM?'kInM':'kIn');$('#lOut').textContent=t(isM?'kOutM':'kOut');$('#lBills').textContent=t(isM?'kDas':'kBills');$('#lInst').textContent=t(isM?'kYear':'kInst');
+  if(isM){const y=view.slice(0,4),yt=MM.reduce((a,mm)=>a+msVal(y,mm),0),LIM=+S.meiLim||81000,dr=S.das[view];
+    $('#kBills').textContent=money(dr?dr.amt:(+S.dasCfg.amt||0));$('#kInst').textContent=money(yt);
+    $('#perDay').innerHTML=esc(t('meiDay',{v:'\u0001',p:pct(yt/LIM)})).replace('\u0001','<b>'+money(yt)+'</b>');}
+  $('#hero').classList.toggle('mei',isM);$('#kInst').classList.toggle('warn',!isM);$('#billsSec').style.display=isM?'none':'';
   // contas fixas: só ✎ Editar na linha; pagar/agendar fica dentro do Editar; paga sai da lista [KIL 1214]
-  if(scope==='m')$('#bills').innerHTML=`<div class="empty">—</div>`;
-  else if(!S.bills.length)$('#bills').innerHTML=`<div class="empty">${t('noBills')}</div>`;
+  if(!S.bills.length)$('#bills').innerHTML=`<div class="empty">${t('noBills')}</div>`;
   else{
     const all=S.bills.slice().sort((a,b)=>a.day-b.day),open=all.filter(b=>billState(b,view)!=='paid'),done=all.filter(b=>billState(b,view)==='paid');
     const row=b=>{const s=billState(b,view),r=payRec(b,view);
@@ -165,10 +176,18 @@ function render(){
     $('#bills').innerHTML=(open.length?open.map(row).join(''):`<div class="empty ok">✓ ${t('billsAllDone')}</div>`)
       +(done.length?`<button class="linkbtn" id="billsDone">${showPaid?t('billsDoneHide'):t('billsDoneShow',{n:done.length})}</button>${showPaid?done.map(row).join(''):''}`:'');
   }
-  // lançamentos (+ parcelas do mês) — linha tocável e botão ✎ Editar visível
-  const rows=c.es.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(e=>`<div class="row" data-entry="${e.id}">${dot(e.cat)}<div class="txt"><b>${esc(e.desc)}${S.mei&&e.scope==='m'?'<span class="tag">MEI</span>':''}</b><span>${dName(e.d)}${e.sched?` · <i class="sch">🗓 ${t('schedTag')}</i>`:''}${e.due?' · '+t('dueShort',{d:dShort(e.due)}):''} · ${e.cat==='outros'?`${catName('outros')} · <span class="cat-link">✎ ${t('changeCat')}</span>`:esc(catName(e.cat))}</span></div><div class="amt ${e.type==='in'?'in':'out'}">${e.type==='in'?'+':'−'}${money(e.amt)}</div><button class="edit" data-entry="${e.id}">✎ ${t('edit')}</button></div>`);
-  if(scope!=='m')S.inst.forEach(i=>{const k2=diffM(i.start,view);if(k2>=0&&k2<i.n)rows.push(`<div class="row" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}<span class="tag">${k2+1}/${i.n}</span></b><span>${t('kInst')}</span></div><div class="amt warn">−${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`);});
-  $('#entries').innerHTML=rows.length?rows.join(''):`<div class="empty">${t('noEntries')}</div>`;
+  // 기록: 기본 = 적은 순서(방금 적은 것이 맨 위 — 눈으로 바로 확인) + 정렬·보기 고르기 [KIL 1218]
+  const ix=new Map(S.entries.map((e,k)=>[e.id,k]));
+  let items=c.es.map(e=>({id:e.id,ix:ix.get(e.id),d:e.d,amt:e.amt,f:e.type==='in'?'in':e.sched?'sched':'out',html:`<div class="row${lastNew===e.id?' fresh':''}" data-entry="${e.id}">${dot(e.cat)}<div class="txt"><b>${esc(e.desc)}</b><span>${dName(e.d)}${e.sched?` · <i class="sch">🗓 ${t('schedTag')}</i>`:''}${e.due?' · '+t('dueShort',{d:dShort(e.due)}):''} · ${e.cat==='outros'?`${catName('outros')} · <span class="cat-link">✎ ${t('changeCat')}</span>`:esc(catName(e.cat))}</span></div><div class="amt ${e.type==='in'?'in':'out'}">${e.type==='in'?'+':'−'}${money(e.amt)}</div><button class="edit" data-entry="${e.id}">✎ ${t('edit')}</button></div>`}));
+  if(!isM)S.inst.forEach((i,k)=>{const k2=diffM(i.start,view);if(k2>=0&&k2<i.n)items.push({id:i.id,ix:-1-k,d:view+'-01',amt:i.total/i.n,f:'inst',html:`<div class="row${lastNew===i.id?' fresh':''}" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}<span class="tag">${k2+1}/${i.n}</span></b><span>${t('kInst')}</span></div><div class="amt warn">−${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`});});
+  if(lastNew&&S.inst.some(i=>i.id===lastNew))items.forEach(x=>{if(x.id===lastNew)x.ix=1e9;}); // 방금 넣은 할부도 맨 위
+  const okF={all:x=>true,in:x=>x.f==='in',out:x=>x.f==='out'||x.f==='inst',sched:x=>x.f==='sched',inst:x=>x.f==='inst'}[recF]||(x=>true);
+  const cmp={order:(a,b)=>b.ix-a.ix,new:(a,b)=>b.d.localeCompare(a.d)||b.ix-a.ix,old:(a,b)=>a.d.localeCompare(b.d)||a.ix-b.ix,amt:(a,b)=>b.amt-a.amt}[recSort]||((a,b)=>b.ix-a.ix);
+  const shown=items.filter(okF).sort(cmp);
+  $('#recSort').innerHTML=[['order','soOrder'],['new','soNew'],['old','soOld'],['amt','soAmt']].map(([v,k])=>`<option value="${v}" ${recSort===v?'selected':''}>${t(k)}</option>`).join('');
+  $('#recF').innerHTML=[['all','fAll'],['in','fIn'],['out','fOut'],['sched','fSched']].concat(isM?[]:[['inst','fInst']]).map(([v,k])=>`<option value="${v}" ${recF===v?'selected':''}>${t(k)}</option>`).join('');
+  $('#recSort').setAttribute('aria-label',t('recSortL'));$('#recF').setAttribute('aria-label',t('recFL'));
+  $('#entries').innerHTML=shown.length?shown.map(x=>x.html).join(''):`<div class="empty">${t(items.length?'noMatch':'noEntries')}</div>`;
   // parcelas
   const ms=[0,1,2,3,4,5].map(x=>addM(CUR,x));const vals=ms.map(instAmt);const mx=Math.max(1,...vals);const avg=avgIncome();
   $('#instBars').innerHTML=ms.map((m,i)=>{const r=avg?vals[i]/avg:0;return `<div class="bar"><em>${vals[i]?money(vals[i]).replace(/^R\$\s*/,''):''}</em><i class="${r>.3?'vhi':r>.15?'hi':''}" style="height:${Math.round(vals[i]/mx*100)}%"></i><small>${mName(m,true)}</small></div>`;}).join('');
@@ -294,13 +313,14 @@ function readDate(box){const d=box.querySelector('#f-dt').value,sched=box.queryS
   if(!fieldErr(box,'dt',d?'':t('errDate')))return null;if(!sched&&d>TODAY&&!fieldErr(box,'dt',t('errFuture')))return null;return {d,sched,due};}
 const setDate=(e,x)=>{e.d=x.d;if(x.sched)e.sched=true;else delete e.sched;if(x.due)e.due=x.due;else delete e.due;return e;};
 function entrySheet(e){
-  openSheet(`<h3>${t('entryEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(e.desc)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(e.amt)}">`)}${fld('ty','&nbsp;',`<select id="f-ty"><option value="out" ${e.type==='out'?'selected':''}>${t('expense')}</option><option value="in" ${e.type==='in'?'selected':''}>${t('income')}</option></select>`)}</div>${dateFlds(e.d,e.sched,e.due)}${catFields(e.cat)}${sheetActs(false)}`,box=>{
+  openSheet(`<h3>${t('entryEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(e.desc)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(e.amt)}">`)}${fld('ty','&nbsp;',`<select id="f-ty"><option value="out" ${e.type==='out'?'selected':''}>${t('expense')}</option><option value="in" ${e.type==='in'?'selected':''}>${t('income')}</option></select>`)}</div>${S.mei?fld('sc',t('scopeF'),`<select id="f-sc"><option value="p" ${(e.scope||'p')==='p'?'selected':''}>👤 ${t('scopeP')}</option><option value="m" ${e.scope==='m'?'selected':''}>💼 ${t('scopeM')}</option></select>`):''}${dateFlds(e.d,e.sched,e.due)}${catFields(e.cat)}${sheetActs(false)}`,box=>{
     bindCat(box);bindDate(box);box.querySelector('#sCan').onclick=()=>closeSheet();
     wireDel(box,e.desc,()=>{S.entries=S.entries.filter(x=>x.id!==e.id);Object.keys(S.das).forEach(m=>{if(S.das[m].entryId===e.id)delete S.das[m];});});
     box.querySelector('#sOk').onclick=()=>{const desc=box.querySelector('#f-name').value.trim(),amt=parseNum(box.querySelector('#f-amt').value);
       if(!fieldErr(box,'name',desc?'':t('errName')))return;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return;
       const x=readDate(box);if(!x)return;const cat=readCat(box);if(!cat)return;
-      setDate(Object.assign(e,{desc,amt,type:box.querySelector('#f-ty').value,cat}),x);commit(t('saved'));closeSheet();};
+      const scEl=box.querySelector('#f-sc'),was=e.scope||'p';if(scEl)e.scope=scEl.value;
+      setDate(Object.assign(e,{desc,amt,type:box.querySelector('#f-ty').value,cat}),x);commit(scEl&&scEl.value!==was?t('movedTo',{s:t(scEl.value==='m'?'scopeM':'scopeP')}):t('saved'));closeSheet();};
   });
 }
 function commit(msg){save();render();if(msg)toast(msg);}
@@ -312,14 +332,17 @@ function quickAdd(){
   if(!r)return;
   if(r.err){err.textContent=t('qErr');err.classList.add('on');inp.focus();return;}
   err.classList.remove('on');
-  const sc=S.mei?qScope:'p';
-  if(r.n){S.inst.push({id:uid(),desc:r.desc,total:r.amt,n:r.n,start:view,cat:r.cat});commit(t('addedInst',{d:r.desc,n:r.n,v:money(r.amt/r.n),t:money(r.amt)}));}
+  const sc=S.mei?scope:'p';
+  if(r.n){const nid=uid();lastNew=nid;S.inst.push({id:nid,desc:r.desc,total:r.amt,n:r.n,start:view,cat:r.cat});commit(t('addedInst',{d:r.desc,n:r.n,v:money(r.amt/r.n),t:money(r.amt)}));}
   else{const d=view===CUR?TODAY:view+'-01';
-    S.entries.push({id:uid(),d,amt:r.amt,type:r.isIn?'in':'out',cat:r.cat,desc:r.desc,scope:sc});
+    const nid=uid();lastNew=nid;S.entries.push({id:nid,d,amt:r.amt,type:r.isIn?'in':'out',cat:r.cat,desc:r.desc,scope:sc});
     commit(r.cat==='outros'?t('addedOther'):t('added',{d:r.desc,v:(r.isIn?'+':'−')+money(r.amt)}));}
   inp.value='';try{localStorage.removeItem(DRAFT);}catch(x){}
+  setTimeout(()=>{lastNew=null;document.querySelectorAll('#entries .fresh').forEach(r=>r.classList.remove('fresh'));},4000);
 }
 $('#qGo').onclick=quickAdd;
+$('#recSort').onchange=e=>{recSort=e.target.value;LSS('quantinho_recSort',recSort);lastNew=null;render();};
+$('#recF').onchange=e=>{recF=e.target.value;LSS('quantinho_recF',recF);lastNew=null;render();};
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')quickAdd();});
 /* o que está sendo escrito fica guardado (celular pode recarregar a página) */
 $('#q').addEventListener('input',()=>{$('#qErr').classList.remove('on');if(tryCode())return;try{localStorage.setItem(DRAFT,$('#q').value);}catch(x){}});
@@ -342,7 +365,7 @@ function readSheet(r){
       if(!fieldErr(box,'name',desc?'':t('errName')))return null;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return null;return {desc,amt};};
     box.querySelector('#sOk').onclick=()=>{const v=read();if(!v)return;const x=readDate(box);if(!x)return;
       const c=readCat(box);if(!c)return;
-      S.entries.push(setDate({id:uid(),amt:v.amt,type:'out',cat:c,desc:v.desc,scope:S.mei?qScope:'p'},x));view=x.d.slice(0,7);
+      S.entries.push(setDate({id:uid(),amt:v.amt,type:'out',cat:c,desc:v.desc,scope:S.mei?scope:'p'},x));view=x.d.slice(0,7);
       commit(t('added',{d:v.desc,v:'−'+money(v.amt)}));closeSheet();};
     box.querySelector('#sFix').onclick=()=>{const v=read();if(!v)return;
       const due=box.querySelector('#f-due').value||r.due;S.bills.push({id:uid(),name:v.desc,amt:v.amt,day:due?+due.slice(8):today.getDate()});commit(t('saved'));closeSheet();};
@@ -369,8 +392,8 @@ $('#mNext').onclick=()=>{view=addM(view,1);render();};
 $('#addBill').onclick=()=>billSheet();
 $('#addInst').onclick=()=>instSheet();
 function setLang(l){lang=l;try{localStorage.setItem('quantinho_lang',lang);}catch(x){}i18nStatic();render();if(window.DuriupKit&&DuriupKit.relang)DuriupKit.relang();}
-$('#demoClear').onclick=async()=>{if(await ask(t('confirmClear'),t('clearYes'),true)){S=blank();scope='all';commit();}};
-$('#meiTog').onclick=()=>{S.mei=!S.mei;if(!S.mei)scope='all';commit();};
+$('#demoClear').onclick=async()=>{if(await ask(t('confirmClear'),t('clearYes'),true)){S=blank();scope='p';commit();}};
+$('#meiTog').onclick=()=>{S.mei=!S.mei;if(!S.mei)scope='p';commit();};
 function goTab(name,fromUser){
   curTab=name;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
@@ -378,7 +401,7 @@ function goTab(name,fromUser){
   $('#scrTitle').textContent=t(TITLE[name]);
   window.scrollTo(0,0);
   if(fromUser&&window.DuriupKit&&DuriupKit.navTab)DuriupKit.navTab(name);
-  if(updReady&&!updClosedOn.has(name))$('#upd').classList.add('on'); // fechou? aparece de novo na próxima tela (앱-원칙 3)
+  if(updReady&&!updClosedOn.has(name)){$('#upd').classList.add('on');updSync();} // fechou? aparece de novo na próxima tela (앱-원칙 3)
 }
 document.addEventListener('click',async e=>{
   if(!S)return;
@@ -395,8 +418,7 @@ document.addEventListener('click',async e=>{
   if(el=g('data-bill')){billSheet(S.bills.find(b=>b.id===el.dataset.bill));return;}
   if(el=g('data-entry')){const x=S.entries.find(y=>y.id===el.dataset.entry);if(x)entrySheet(x);return;}
   if(el=g('data-inst')){const x=S.inst.find(y=>y.id===el.dataset.inst);if(x)instSheet(x);return;}
-  if(el=g('data-scope')){scope=el.dataset.scope;render();return;}
-  if(el=g('data-qscope')){qScope=el.dataset.qscope;render();return;}
+  if(el=g('data-scope')){scope=el.dataset.scope==='m'?'m':'p';LSS('quantinho_scope',scope);lastNew=null;if(recF==='inst'&&scope==='m'){recF='all';LSS('quantinho_recF',recF);}render();return;}
   if(el=g('data-tab')){goTab(el.dataset.tab,true);return;}
 });
 /* mudar o dia/valor do DAS já guarda (mesmo sem pagar) */
@@ -415,13 +437,24 @@ function backupOut(){
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S)return;
   let j;try{j=JSON.parse(await f.text());if(!valid(j))throw 0;}catch(x){toast(t('bkErr'),true);return;}
   if(!(await ask(t('bkAsk',{n:j.entries.length,b:j.bills.length,i:j.inst.length}),t('bkReplace'),true)))return;
-  delete j.app;delete j.exported;S=fix(j);S.sample=false;scope='all';view=CUR;commit(t('bkOk'));};
-async function wipeAll(){if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){S=blank();scope='all';view=CUR;commit(t('wiped'));}}
+  delete j.app;delete j.exported;S=fix(j);S.sample=false;scope='p';view=CUR;commit(t('bkOk'));};
+async function wipeAll(){if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){S=blank();scope='p';view=CUR;commit(t('wiped'));}}
 /* ========== nova versão (service worker) — faixa grande embaixo (앱-원칙 3) ========== */
-let updReady=false;const updClosedOn=new Set();
-function showUpd(){updReady=true;updClosedOn.clear();$('#upd').classList.add('on');}
-$('#updGo').onclick=()=>location.reload();
-$('#updX').onclick=()=>{$('#upd').classList.remove('on');updClosedOn.add(curTab);};
+// 다른 앱(OrcaPix)과 같은 띠: "새 버전이 나왔어요 / 눌러서 바로 바꾸세요" + [지금 업데이트] + × [KIL 1218]
+let updReady=false;const updClosedOn=new Set();let updChk=0;
+const updSync=()=>document.body.classList.toggle('has-upd',$('#upd').classList.contains('on'));
+function showUpd(){updReady=true;updClosedOn.clear();$('#upd').classList.add('on');updSync();}
+$('#updGo').onclick=function(){const b=this;b.disabled=true;b.textContent=t('updIng');LSS('quantinho_updFrom',VERSION);
+  const reg=navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null);
+  reg.then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),600));};
+$('#updX').onclick=()=>{$('#upd').classList.remove('on');updClosedOn.add(curTab);updSync();};
+function updCheck(force){if(location.protocol==='file:')return;if(!force&&Date.now()-updChk<60000)return;updChk=Date.now();
+  const ac=new AbortController();setTimeout(()=>ac.abort(),8000);
+  fetch('sw.js',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.text():'').then(x=>{const m=/quantinho-v(\d+\.\d+\.\d+)-/.exec(x||'');if(m&&m[1]!==VERSION)showUpd();}).catch(()=>{});}
+setTimeout(()=>updCheck(true),4000);
+setInterval(()=>{if(document.visibilityState==='visible')updCheck(true);},600000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck();});
+(function(){const f=LSG('quantinho_updFrom','');try{localStorage.removeItem('quantinho_updFrom');}catch(x){}if(f&&f!==VERSION)setTimeout(()=>toast(t('updDone',{v:VERSION})),1200);})();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   const hadCtrl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(reg=>{
@@ -455,7 +488,7 @@ const HOWTO_T=[
  {t:{pt:'4. Parcelas dos próximos meses',es:'4. Cuotas de los próximos meses',en:'4. Installments ahead',ko:'4. 앞으로 몇 달의 할부',zh:'4. 未来几个月的分期'},
   d:{pt:'Na aba Parcelas você vê quanto já está preso no cartão em cada mês. Toque em "+ Parcela" ou escreva "tv 1800 em 6x" no Início.',es:'En la pestaña Cuotas ves cuánto ya está comprometido cada mes. Toca "+ Cuota" o escribe "tv 1800 en 6x" en Inicio.',en:'The Installments tab shows how much is already locked each month. Tap "+ Installment" or type "tv 1800 in 6x" on Home.',ko:'할부 탭에서 달마다 이미 묶인 돈을 봐요. "+ 할부" 를 누르거나 첫 화면에 "tv 1800 6개월 할부" 처럼 적으세요.',zh:'在 分期 页可以看到每个月已被分期占用多少。点 "+ 分期"，或在首页输入 "电视 1800 分6期"。'}},
  {t:{pt:'5. Tem MEI? Separe o dinheiro',es:'5. ¿Tienes MEI? Separa el dinero',en:'5. Have a MEI? Keep money apart',ko:'5. MEI 라면 돈을 나눠요',zh:'5. 有 MEI？把钱分开'},
-  d:{pt:'Na aba MEI, ligue o Modo MEI: DAS do mês (pago ou agendado) e as vendas de cada mês — o app avisa se o ano cabe no limite.',es:'En la pestaña MEI, activa el Modo MEI: DAS del mes (pagado o programado) y las ventas de cada mes — la app avisa si el año cabe en el límite.',en:'In the MEI tab, turn on MEI mode: this month\'s DAS (paid or scheduled) and sales for each month — the app tells you if the year fits the limit.',ko:'MEI 탭에서 MEI 모드를 켜면 이번 달 DAS(냄·예약)와 달마다 판매액을 적는 칸이 나와요. 올해 한도 안인지 알려 줘요.',zh:'在 MEI 页打开 MEI 模式：本月 DAS（已付或已预约）和每月销售额——应用会提示全年是否在上限内。'}},
+  d:{pt:'Na aba MEI, ligue o Modo MEI. No Início aparecem duas abas, 👤 Pessoal e 💼 MEI — cada uma com suas contas. Na aba MEI: DAS do mês (pago ou agendado) e as vendas de cada mês — o app avisa se o ano cabe no limite.',es:'En la pestaña MEI, activa el Modo MEI. En Inicio aparecen dos pestañas, 👤 Personal y 💼 MEI — cada una con sus cuentas. En la pestaña MEI: DAS del mes (pagado o programado) y las ventas de cada mes — la app avisa si el año cabe en el límite.',en:'In the MEI tab, turn on MEI mode. Home then shows two tabs, 👤 Personal and 💼 MEI — each with its own money. In the MEI tab: this month\'s DAS (paid or scheduled) and sales for each month — the app tells you if the year fits the limit.',ko:'MEI 탭에서 MEI 모드를 켜면 첫 화면 위에 👤 개인 · 💼 MEI 탭이 생겨 돈을 따로 봐요. 또 이번 달 DAS(냄·예약)와 달마다 판매액을 적는 칸이 나와요. 올해 한도 안인지 알려 줘요.',zh:'在 MEI 页打开 MEI 模式。首页会出现 👤 个人 和 💼 MEI 两个标签，各算各的钱。MEI 页里：本月 DAS（已付或已预约）和每月销售额——应用会提示全年是否在上限内。'}},
  {t:{pt:'6. Seus dados ficam no celular',es:'6. Tus datos quedan en el celular',en:'6. Your data stays on the phone',ko:'6. 자료는 이 폰에만',zh:'6. 数据只在手机里'},
   d:{pt:'Sem cadastro. Em Mais, toque em "Fazer cópia de segurança" de vez em quando para guardar um arquivo.',es:'Sin registro. En Más, toca "Hacer copia de seguridad" de vez en cuando para guardar un archivo.',en:'No sign-up. In More, tap "Back up" now and then to save a file.',ko:'가입이 없어요. 가끔 더 보기에서 "백업 만들기" 를 눌러 파일로 남겨 두세요.',zh:'无需注册。偶尔在 更多 里点 "备份"，保存一个文件。'}}
 ];

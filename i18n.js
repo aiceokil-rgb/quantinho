@@ -229,3 +229,37 @@ projIn:'照这个速度，全年约 {v} — 在上限内。',projOver:'照这个
 for(const l in T4)Object.assign(T[l],T4[l]);
 {const o=CATS.outros;delete CATS.outros;CATS.seguro='#3d7d8f';CATS.outros=o;} // 보험은 기타 앞에 [KIL 1214]
 KW.splice(1,0,['seguro',/seguro|ap[oó]lice|insurance|보험|保险/i]);
+/* v1.3 [KIL 1218] 새 버전 띠(OrcaPix 와 같은 글) · 기록 정렬/보기 · 개인/MEI 탭 */
+const T5={
+pt:{updT:'Saiu uma versão nova',updS:'Toque para trocar agora',updGo:'Atualizar agora',updIng:'Atualizando…',updDone:'Pronto — agora é a versão v{v}',
+ soOrder:'Como anotei',soNew:'Data — recentes',soOld:'Data — antigas',soAmt:'Maior valor',
+ fAll:'Tudo',fIn:'Entradas',fOut:'Pagos',fSched:'Agendados',fInst:'Parcelas',recSortL:'Ordenar',recFL:'Mostrar',noMatch:'Nada nesta opção.',
+ tabPSub:'meu dinheiro',tabMSub:'empresa (CNPJ)',writeP:'Anotando no Pessoal',writeM:'Anotando na MEI (empresa)',
+ leftLblM:'Sobra da MEI este mês',kInM:'Vendas/entradas',kOutM:'Custos da MEI',kDas:'DAS do mês',kYear:'Vendas no ano',
+ meiDay:'Vendas no ano: {v} — {p} do limite.',scopeF:'Onde fica',movedTo:'Movido para {s}'},
+es:{updT:'Salió una versión nueva',updS:'Toca para cambiar ahora',updGo:'Actualizar ahora',updIng:'Actualizando…',updDone:'Listo — ahora es la versión v{v}',
+ soOrder:'Como anoté',soNew:'Fecha — recientes',soOld:'Fecha — antiguas',soAmt:'Mayor valor',
+ fAll:'Todo',fIn:'Entradas',fOut:'Pagados',fSched:'Programados',fInst:'Cuotas',recSortL:'Ordenar',recFL:'Mostrar',noMatch:'Nada en esta opción.',
+ tabPSub:'mi dinero',tabMSub:'empresa (CNPJ)',writeP:'Anotando en Personal',writeM:'Anotando en MEI (empresa)',
+ leftLblM:'Lo que sobra de la MEI este mes',kInM:'Ventas/entradas',kOutM:'Costos de la MEI',kDas:'DAS del mes',kYear:'Ventas del año',
+ meiDay:'Ventas del año: {v} — {p} del límite.',scopeF:'Dónde va',movedTo:'Movido a {s}'},
+en:{updT:'A new version is out',updS:'Tap to switch now',updGo:'Update now',updIng:'Updating…',updDone:'Updated to v{v}',
+ soOrder:'As I wrote',soNew:'Date — newest',soOld:'Date — oldest',soAmt:'Biggest amount',
+ fAll:'All',fIn:'Money in',fOut:'Paid',fSched:'Scheduled',fInst:'Installments',recSortL:'Sort',recFL:'Show',noMatch:'Nothing for this option.',
+ tabPSub:'my money',tabMSub:'business (CNPJ)',writeP:'Writing in Personal',writeM:'Writing in MEI (business)',
+ leftLblM:'MEI money left this month',kInM:'Sales/money in',kOutM:'MEI costs',kDas:'DAS this month',kYear:'Sales this year',
+ meiDay:'Sales this year: {v} — {p} of the limit.',scopeF:'Where it goes',movedTo:'Moved to {s}'},
+ko:{updT:'새 버전이 나왔어요',updS:'눌러서 바로 바꾸세요',updGo:'지금 업데이트',updIng:'업데이트 중…',updDone:'새 버전 v{v} 로 바뀌었어요',
+ soOrder:'적은 순서',soNew:'날짜 최근 순',soOld:'날짜 오래된 순',soAmt:'금액 큰 순',
+ fAll:'전체',fIn:'받은 돈',fOut:'낸 돈',fSched:'예약',fInst:'할부',recSortL:'정렬',recFL:'보기',noMatch:'이 보기에 맞는 기록이 없어요.',
+ tabPSub:'내 돈',tabMSub:'사업(CNPJ)',writeP:'개인 돈으로 적어요',writeM:'MEI(사업) 돈으로 적어요',
+ leftLblM:'이번 달 MEI 남는 돈',kInM:'판매·받은 돈',kOutM:'사업 비용',kDas:'이번 달 DAS',kYear:'올해 판매',
+ meiDay:'올해 판매 {v} — 한도의 {p}.',scopeF:'어디 돈',movedTo:'{s} 로 옮겼어요'},
+zh:{updT:'新版本来了',updS:'点一下马上更新',updGo:'立即更新',updIng:'正在更新…',updDone:'已更新到 v{v}',
+ soOrder:'记录顺序',soNew:'日期 — 最新',soOld:'日期 — 最早',soAmt:'金额最大',
+ fAll:'全部',fIn:'收入',fOut:'已付',fSched:'已预约',fInst:'分期',recSortL:'排序',recFL:'显示',noMatch:'这个选项下没有记录。',
+ tabPSub:'我的钱',tabMSub:'公司 (CNPJ)',writeP:'记在个人',writeM:'记在 MEI（公司）',
+ leftLblM:'本月 MEI 还剩',kInM:'销售/收入',kOutM:'MEI 成本',kDas:'本月 DAS',kYear:'今年销售',
+ meiDay:'今年销售 {v} — 上限的 {p}。',scopeF:'归哪边',movedTo:'已移到 {s}'}
+};
+for(const l in T5)Object.assign(T[l],T5[l]);
