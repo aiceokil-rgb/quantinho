@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.3.1';
+const VERSION='1.3.2';
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
@@ -181,8 +181,9 @@ function render(){
   let items=c.es.map(e=>({id:e.id,ix:ix.get(e.id),d:e.d,amt:e.amt,f:e.type==='in'?'in':e.sched?'sched':'out',html:`<div class="row${lastNew===e.id?' fresh':''}" data-entry="${e.id}">${dot(e.cat)}<div class="txt"><b>${esc(e.desc)}</b><span>${dName(e.d)}${e.sched?` · <i class="sch">🗓 ${t('schedTag')}</i>`:''}${e.due?' · '+t('dueShort',{d:dShort(e.due)}):''} · ${e.cat==='outros'?`${catName('outros')} · <span class="cat-link">✎ ${t('changeCat')}</span>`:esc(catName(e.cat))}</span></div><div class="amt ${e.type==='in'?'in':'out'}">${e.type==='in'?'+':'−'}${money(e.amt)}</div><button class="edit" data-entry="${e.id}">✎ ${t('edit')}</button></div>`}));
   if(!isM)S.inst.forEach((i,k)=>{const k2=diffM(i.start,view);if(k2>=0&&k2<i.n)items.push({id:i.id,ix:-1-k,d:view+'-01',amt:i.total/i.n,f:'inst',html:`<div class="row${lastNew===i.id?' fresh':''}" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}<span class="tag">${k2+1}/${i.n}</span></b><span>${t('kInst')}</span></div><div class="amt warn">−${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`});});
   if(lastNew&&S.inst.some(i=>i.id===lastNew))items.forEach(x=>{if(x.id===lastNew)x.ix=1e9;}); // 방금 넣은 할부도 맨 위
-  const okF={all:x=>true,in:x=>x.f==='in',out:x=>x.f==='out'||x.f==='inst',sched:x=>x.f==='sched',inst:x=>x.f==='inst'}[recF]||(x=>true);
+  let okF={all:x=>true,in:x=>x.f==='in',out:x=>x.f==='out'||x.f==='inst',sched:x=>x.f==='sched',inst:x=>x.f==='inst'}[recF]||(x=>true);
   const cmp={order:(a,b)=>b.ix-a.ix,new:(a,b)=>b.d.localeCompare(a.d)||b.ix-a.ix,old:(a,b)=>a.d.localeCompare(b.d)||a.ix-b.ix,amt:(a,b)=>b.amt-a.amt}[recSort]||((a,b)=>b.ix-a.ix);
+  if(lastNew){const it=items.find(x=>x.id===lastNew);if(it&&!okF(it)){recF='all';LSS('quantinho_recF',recF);okF=x=>true;}} // 방금 적은 것이 보기에 가려지면 전체로 — 적은 것을 눈으로 확인 [KIL 1218]
   const shown=items.filter(okF).sort(cmp);
   $('#recSort').innerHTML=[['order','soOrder'],['new','soNew'],['old','soOld'],['amt','soAmt']].map(([v,k])=>`<option value="${v}" ${recSort===v?'selected':''}>${t(k)}</option>`).join('');
   $('#recF').innerHTML=[['all','fAll'],['in','fIn'],['out','fOut'],['sched','fSched']].concat(isM?[]:[['inst','fInst']]).map(([v,k])=>`<option value="${v}" ${recF===v?'selected':''}>${t(k)}</option>`).join('');
