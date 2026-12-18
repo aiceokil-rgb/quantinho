@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
@@ -448,9 +448,10 @@ $('#updGo').onclick=function(){const b=this;b.disabled=true;b.textContent=t('upd
   const reg=navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null);
   reg.then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),600));};
 $('#updX').onclick=()=>{$('#upd').classList.remove('on');updClosedOn.add(curTab);updSync();};
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i];}return false;}; // 서버 판이 지금 판보다 새것일 때만 띠
 function updCheck(force){if(location.protocol==='file:')return;if(!force&&Date.now()-updChk<60000)return;updChk=Date.now();
   const ac=new AbortController();setTimeout(()=>ac.abort(),8000);
-  fetch('sw.js',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.text():'').then(x=>{const m=/quantinho-v(\d+\.\d+\.\d+)-/.exec(x||'');if(m&&m[1]!==VERSION)showUpd();}).catch(()=>{});}
+  fetch('sw.js',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.text():'').then(x=>{const m=/quantinho-v(\d+\.\d+\.\d+)-/.exec(x||'');if(m&&newer(m[1],VERSION))showUpd();}).catch(()=>{});}
 setTimeout(()=>updCheck(true),4000);
 setInterval(()=>{if(document.visibilityState==='visible')updCheck(true);},600000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck();});
