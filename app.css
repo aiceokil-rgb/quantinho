@@ -15,7 +15,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:contain;word-break:keep-all;overflow-wrap:break-word}
-button,input,select{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}input,select,textarea{font-size:16px}
 button{white-space:nowrap}
 .wrap{max-width:480px;margin:0 auto;min-height:100vh;padding:0 14px 100px}
 header{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'brand kit' 'title title';align-items:center;column-gap:8px;row-gap:4px;padding:12px 0 8px;position:sticky;top:0;background:var(--bg);z-index:10}
@@ -172,7 +172,7 @@ nav button .bdg.on{display:grid}
 .proj{font-size:13px;font-weight:700;margin:6px 0 10px}.proj.ok{color:var(--green)}.proj.warn{color:var(--new)}.proj.bad{color:var(--red)}
 .msgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 8px}
 .ms{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--t2)}
-.ms input{width:100%;min-width:0;height:42px;padding:0 8px;font-size:14px;text-align:right;border-radius:10px;border:1px solid var(--bd2);background:var(--surf)}
+.ms input{width:100%;min-width:0;height:42px;padding:0 6px;font-size:16px;text-align:right;border-radius:10px;border:1px solid var(--bd2);background:var(--surf)}
 .fld.lim{margin-top:8px}
 .row .txt .tag{white-space:nowrap} /* 표는 한 덩어리 [1214] */
 /* 안드로이드 크롬 키보드가 창 아래 단추를 덮지 않게: 창 아래 단추 줄은 붙어 있게 [AppDev 공통 1214] */
@@ -193,7 +193,7 @@ body.sc-m #qGo{background:var(--mei);color:#fff}
 /* 기록 정렬·보기 */
 h2.rech{flex-wrap:wrap}
 .recopt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.recopt select{min-height:36px;max-width:150px;border:1px solid var(--bd);border-radius:999px;background:var(--surf);color:var(--t1);padding:0 10px;font-size:13px;font-family:inherit}
+.recopt select{min-height:36px;max-width:150px;border:1px solid var(--bd);border-radius:999px;background:var(--surf);color:var(--t1);padding:0 8px;font-size:16px;font-family:inherit} /* 16px 아래면 아이폰이 확대하고 안 돌아옴 [점검표 9번 1223] */
 .row.fresh{animation:fresh 3.5s ease-out}
 @keyframes fresh{0%,40%{background:var(--greenT);box-shadow:inset 4px 0 0 var(--green)}100%{background:transparent;box-shadow:none}}
 body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버전 띠 위로 (OrcaPix 처럼) */
@@ -201,3 +201,4 @@ body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버
 /* 달력에 넣기 [기획부 1223] */
 .calbox{border-top:1px solid var(--bd);margin:12px 0 10px;padding-top:12px}.calbox .btn{width:100%}
 .calok{display:none;margin-top:6px;font-size:14px;font-weight:700;color:var(--green)}.calok.on{display:block}
+.dk-m-ntf .dk-m-fi{font-size:16px!important} /* kit 이메일 칸 1.05rem = 15.75px → 아이폰 확대 [1223] */

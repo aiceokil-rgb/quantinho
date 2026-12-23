@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.0';
+const VERSION='1.4.1';
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
@@ -291,15 +291,20 @@ function calIcs(uidv,title,d,skipCur){
   const now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Duriup//Quantinho//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+uidv+'@quantinho.duriup.com.br','DTSTAMP:'+now,'DTSTART:'+st+'T090000','DTEND:'+st+'T091500','RRULE:FREQ=MONTHLY;'+calRule(d),'SUMMARY:'+x(title),'DESCRIPTION:'+x(t('calDesc')),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(title),'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
 }
-const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAnd=/Android/.test(navigator.userAgent);
+// 안드로이드 = Google 캘린더 '일정 만들기' 화면(크롬은 내려받은 .ics 의 [열기]가 달력을 안 부름). 기본 알림이 30분 전이라 09:30 으로 넣어 09:00 에 울림 [회사폰 실측 1223]
+function calGoogle(title,d,skipCur){const f=calFirst(d,skipCur),st=f.getFullYear()+pad(f.getMonth()+1)+pad(f.getDate());
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+st+'T093000/'+st+'T094500&details='+encodeURIComponent(t('calDesc'))+'&recur='+encodeURIComponent('RRULE:FREQ=MONTHLY;'+calRule(d));}
 function calOpen(uidv,title,d,skipCur){
-  const file=new Blob([calIcs(uidv,title,d,skipCur)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(file),a=document.createElement('a');
-  a.href=u;if(!isIOS)a.download='quantinho-lembrete.ics'; // 아이폰은 download 가 없어야 달력 창이 바로 열림 [아이폰 6s·iOS 15.8 실측 1223]
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
   try{window.gtag&&gtag('event','calendar_add',{kind:uidv==='das'?'das':'bill'});}catch(x){}
+  if(isAnd){window.open(calGoogle(title,d,skipCur),'_blank','noopener');return;}
+  const file=new Blob([calIcs(uidv,title,d,skipCur)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(file),a=document.createElement('a');
+  a.href=u;if(!isIOS)a.download='quantinho-'+uidv+'-'+Date.now().toString(36)+'.ics'; // 아이폰은 download 가 없어야 달력 창이 바로 열림 [아이폰 6s·iOS 15.8 실측 1223]
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
 const calBox=id=>`<div class="calbox"><button type="button" class="btn sec" id="${id}">📅 ${t('calBtn')}</button><div class="hint">${t('calHint')}</div><div class="calok" id="${id}Ok" role="status"></div></div>`;
-const calDone=id=>{const e=$('#'+id+'Ok');if(e){e.textContent=t(isIOS?'calOkIos':'calOk');e.classList.add('on');}};
+const calDoneKey=()=>isIOS?'calOkIos':isAnd?'calOkAnd':'calOk';
+const calDone=id=>{const e=$('#'+id+'Ok');if(e){e.textContent=t(calDoneKey());e.classList.add('on');}};
 function billSheet(b){
   let isNew=!b;b=b||{name:'',amt:'',day:10};
   const r=isNew?null:payRec(b,view);
