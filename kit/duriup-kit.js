@@ -1,4 +1,4 @@
-/* Duriup 웹앱 공용 부품 v1.4.12 [SorteMax 1127·1128, 기획부 1127 웹배포 공동지시, 1207 설치 부품·더 보기 줄 목록]
+/* Duriup 웹앱 공용 부품 v1.4.15 [SorteMax 1127·1128, 기획부 1127 웹배포 공동지시, 1207 설치 부품·더 보기 줄 목록]
  * 한 파일로 여섯 가지를 붙인다 (5개 언어 pt·es·en·ko·zh, 바깥 라이브러리 없음):
  *  1) 서로 광고 띠  — 공용 자체광고.json 목록에서 자기 앱을 뺀 live 항목을 한 줄 띠로 돌려 보임 + "우리 앱 더 보기" 화면
  *  2) 의견 보내기    — 짧은 폼(Formspree 같은 JSON POST 주소) / WhatsApp 링크 / 이메일 중 있는 것만
@@ -14,6 +14,9 @@
  *            + 머리줄 단추 `mountHead({mount,help})` = (?) 도움말 · 테마(☀️/🌙 두 가지, 시스템 없음) · 🌐 언어 — 모든 앱 같은 모양 [KIL 1213]
  *     1.4.10 [기획부 1213, Quantinho 실측]: 색 바탕 위 글(초록 '앱 설치' 줄·Instalar·복사 단추·사용법 다음)을 kit 가 바탕 밝기를 재서 흰 글/짙은 글 중 대비 큰 쪽으로 — 어두운 화면 설치 줄 1.7→4.5 이상. 테마가 바뀌어도 다시 잼
  *     1.4.12 [KIL·본부 1216]: 시험 방문(localhost·127.0.0.1·file:·*.pages.dev·?dkenv=·src=test)은 GA 로 보내지 않음 — stats() 가 GA 스크립트를 안 읽고 window.DK_GA_OFF=true
+ *     1.4.13 [KIL·기획부 1218]: 더 보기 맨 아래(바닥 위)에 두 줄 — "{by} — do bolso ao negócio."(표어는 어느 언어든 포어 그대로) · "{oth}" → duriup.com.br/apps/ (새 창, utm). 글 T2·링크 T1 밑줄
+ *     1.4.14 [기획부·KIL 1219, 검증실 1219]: 더 보기 맨 아래 둘째 줄("다른 무료 앱 보기") 뺌 — "Mais apps da Duriup" 줄과 뜻 겹침. 대신 앱 목록 창 맨 아래(닫기 위)에 "Ver todos no site ›"(5개 언어) → duriup.com.br/apps/ (utm_campaign=mais_lema 그대로, 통계 mais_row row=site_apps 그대로). 표어 줄은 그대로. ko 표기 Duriup 으로 하나(moreTitle·by)
+ *     1.4.15 [KIL 1219·1222]: 나가기 쉽게 — ① init nav.home: 어디서든 뒤로 가기 많아야 두 번(다른 탭 → 첫 화면 → 나감) ② 머리줄 = (?) · Sair 두 개(테마·언어는 더 보기 줄로) ③ Sair = "Sair do app?" Sim/Não → 앱은 닫고, 못 닫는 곳(브라우저)은 닫는 법 그림 (GA exit_tap) ④ 더 보기 표어 아래 "Parcerias e criadores" 메일·인스타 (GA partner_tap)
  *     1.4.11 [KIL 1214]: 의견 창은 폼 주소가 없어도 늘 글 칸 — WhatsApp·이메일은 글을 써야 열림(비면 '먼저 의견을 써 주세요'), 보내는 글 = [앱 이름] + 쓴 글
  *     (옛) 아이폰 설치 안내 — iPhone·iPad Safari 에서 아직 설치 안 했으면 "공유 → 홈 화면에 추가" 그림 안내(7일에 한 번)
  *  4) Mais(더보기) 탭 틀 — 모든 앱 같은 칸·순서·모양 (DuriupKit.mountMais) [1128]
@@ -24,11 +27,11 @@
 (function(){
 'use strict';
 var T={
- pt:{how:'Ver como',more:'Mais apps',moreTitle:'Mais apps da Duriup',open:'Abrir',close:'Fechar',fb:'Enviar opinião',fbTitle:'Sua opinião',fbSub:'O que achou fácil, difícil ou o que faltou? Uma frase já ajuda muito.',fbPh:'Escreva aqui…',fbSend:'Enviar',fbOk:'Obrigado! Recebemos sua opinião.',fbFail:'Não deu para enviar agora. Tente pelo WhatsApp ou e-mail.',fbFirst:'Escreva sua opinião primeiro.',fbEmpty:'Escreva pelo menos algumas palavras.',fbWa:'WhatsApp',fbMail:'E-mail',fbOr:'ou',insTitle:'Instale no iPhone',insSub:'Use como app, direto da tela de início:',ins1:'Toque em Compartilhar',ins1b:'(o quadrado com a seta, embaixo ou no topo do Safari)',ins2:'Escolha "Adicionar à Tela de Início"',ins2b:'(role a lista para baixo se não aparecer)',ins3:'Toque em "Adicionar"',ins3b:'O ícone aparece na tela de início.',later:'Agora não',ok:'Entendi',insSafari:'No iPhone, abra este site no Safari para instalar.'},
- es:{how:'Ver cómo',more:'Más apps',moreTitle:'Más apps de Duriup',open:'Abrir',close:'Cerrar',fb:'Enviar opinión',fbTitle:'Tu opinión',fbSub:'¿Qué te pareció fácil, difícil o qué faltó? Una frase ya ayuda mucho.',fbPh:'Escribe aquí…',fbSend:'Enviar',fbOk:'¡Gracias! Recibimos tu opinión.',fbFail:'No se pudo enviar ahora. Prueba por WhatsApp o e-mail.',fbFirst:'Escribe tu opinión primero.',fbEmpty:'Escribe al menos unas palabras.',fbWa:'WhatsApp',fbMail:'E-mail',fbOr:'o',insTitle:'Instala en el iPhone',insSub:'Úsala como app, desde la pantalla de inicio:',ins1:'Toca Compartir',ins1b:'(el cuadrado con la flecha, abajo o arriba en Safari)',ins2:'Elige "Agregar a inicio"',ins2b:'(desliza la lista hacia abajo si no aparece)',ins3:'Toca "Agregar"',ins3b:'El ícono aparece en la pantalla de inicio.',later:'Ahora no',ok:'Entendido',insSafari:'En el iPhone, abre este sitio en Safari para instalar.'},
- en:{how:'Show me',more:'More apps',moreTitle:'More Duriup apps',open:'Open',close:'Close',fb:'Send feedback',fbTitle:'Your feedback',fbSub:'What was easy, hard or missing? One sentence already helps a lot.',fbPh:'Write here…',fbSend:'Send',fbOk:'Thank you! We got your feedback.',fbFail:'Could not send right now. Try WhatsApp or e-mail.',fbFirst:'Write your feedback first.',fbEmpty:'Please write at least a few words.',fbWa:'WhatsApp',fbMail:'E-mail',fbOr:'or',insTitle:'Install on iPhone',insSub:'Use it like an app, right from your home screen:',ins1:'Tap Share',ins1b:'(the square with the arrow, at the bottom or top of Safari)',ins2:'Choose "Add to Home Screen"',ins2b:'(scroll the list down if you don\'t see it)',ins3:'Tap "Add"',ins3b:'The icon appears on your home screen.',later:'Not now',ok:'Got it',insSafari:'On iPhone, open this site in Safari to install.'},
- ko:{how:'방법 보기',more:'앱 더 보기',moreTitle:'두리업 앱 더 보기',open:'열기',close:'닫기',fb:'의견 보내기',fbTitle:'의견 보내기',fbSub:'쉬웠던 것, 어려웠던 것, 있었으면 하는 것 — 한 줄이면 충분해요.',fbPh:'여기에 적어 주세요…',fbSend:'보내기',fbOk:'고맙습니다! 의견을 받았어요.',fbFail:'지금은 보내지 못했어요. WhatsApp 이나 이메일로 보내 주세요.',fbFirst:'먼저 의견을 써 주세요.',fbEmpty:'몇 글자라도 적어 주세요.',fbWa:'WhatsApp',fbMail:'이메일',fbOr:'또는',insTitle:'아이폰에 설치하기',insSub:'홈 화면에서 앱처럼 바로 열 수 있어요:',ins1:'공유 버튼을 누르세요',ins1b:'(Safari 아래나 위의 네모에 화살표)',ins2:'"홈 화면에 추가"를 고르세요',ins2b:'(안 보이면 목록을 아래로 내리세요)',ins3:'"추가"를 누르세요',ins3b:'홈 화면에 아이콘이 생겨요.',later:'나중에',ok:'알겠어요',insSafari:'아이폰에서는 Safari 로 이 사이트를 열어야 설치할 수 있어요.'},
- zh:{how:'查看方法',more:'更多应用',moreTitle:'Duriup 的更多应用',open:'打开',close:'关闭',fb:'发送意见',fbTitle:'您的意见',fbSub:'哪里好用、哪里难用、还缺什么?一句话就很有帮助。',fbPh:'在这里写…',fbSend:'发送',fbOk:'谢谢!我们收到了您的意见。',fbFail:'暂时无法发送。请通过 WhatsApp 或电子邮件发送。',fbFirst:'请先写下您的意见。',fbEmpty:'请至少写几个字。',fbWa:'WhatsApp',fbMail:'电子邮件',fbOr:'或',insTitle:'在 iPhone 上安装',insSub:'像应用一样从主屏幕直接打开:',ins1:'点"分享"',ins1b:'(Safari 底部或顶部带箭头的方框)',ins2:'选择"添加到主屏幕"',ins2b:'(看不到就把列表往下滑)',ins3:'点"添加"',ins3b:'图标会出现在主屏幕上。',later:'以后再说',ok:'知道了',insSafari:'在 iPhone 上请用 Safari 打开本网站来安装。'}
+ pt:{how:'Ver como',more:'Mais apps',moreTitle:'Mais apps da Duriup',site:'Ver todos no site ›',open:'Abrir',close:'Fechar',fb:'Enviar opinião',fbTitle:'Sua opinião',fbSub:'O que achou fácil, difícil ou o que faltou? Uma frase já ajuda muito.',fbPh:'Escreva aqui…',fbSend:'Enviar',fbOk:'Obrigado! Recebemos sua opinião.',fbFail:'Não deu para enviar agora. Tente pelo WhatsApp ou e-mail.',fbFirst:'Escreva sua opinião primeiro.',fbEmpty:'Escreva pelo menos algumas palavras.',fbWa:'WhatsApp',fbMail:'E-mail',fbOr:'ou',insTitle:'Instale no iPhone',insSub:'Use como app, direto da tela de início:',ins1:'Toque em Compartilhar',ins1b:'(o quadrado com a seta, embaixo ou no topo do Safari)',ins2:'Escolha "Adicionar à Tela de Início"',ins2b:'(role a lista para baixo se não aparecer)',ins3:'Toque em "Adicionar"',ins3b:'O ícone aparece na tela de início.',later:'Agora não',ok:'Entendi',insSafari:'No iPhone, abra este site no Safari para instalar.'},
+ es:{how:'Ver cómo',more:'Más apps',moreTitle:'Más apps de Duriup',site:'Ver todas en el sitio ›',open:'Abrir',close:'Cerrar',fb:'Enviar opinión',fbTitle:'Tu opinión',fbSub:'¿Qué te pareció fácil, difícil o qué faltó? Una frase ya ayuda mucho.',fbPh:'Escribe aquí…',fbSend:'Enviar',fbOk:'¡Gracias! Recibimos tu opinión.',fbFail:'No se pudo enviar ahora. Prueba por WhatsApp o e-mail.',fbFirst:'Escribe tu opinión primero.',fbEmpty:'Escribe al menos unas palabras.',fbWa:'WhatsApp',fbMail:'E-mail',fbOr:'o',insTitle:'Instala en el iPhone',insSub:'Úsala como app, desde la pantalla de inicio:',ins1:'Toca Compartir',ins1b:'(el cuadrado con la flecha, abajo o arriba en Safari)',ins2:'Elige "Agregar a inicio"',ins2b:'(desliza la lista hacia abajo si no aparece)',ins3:'Toca "Agregar"',ins3b:'El ícono aparece en la pantalla de inicio.',later:'Ahora no',ok:'Entendido',insSafari:'En el iPhone, abre este sitio en Safari para instalar.'},
+ en:{how:'Show me',more:'More apps',moreTitle:'More Duriup apps',site:'See all on the website ›',open:'Open',close:'Close',fb:'Send feedback',fbTitle:'Your feedback',fbSub:'What was easy, hard or missing? One sentence already helps a lot.',fbPh:'Write here…',fbSend:'Send',fbOk:'Thank you! We got your feedback.',fbFail:'Could not send right now. Try WhatsApp or e-mail.',fbFirst:'Write your feedback first.',fbEmpty:'Please write at least a few words.',fbWa:'WhatsApp',fbMail:'E-mail',fbOr:'or',insTitle:'Install on iPhone',insSub:'Use it like an app, right from your home screen:',ins1:'Tap Share',ins1b:'(the square with the arrow, at the bottom or top of Safari)',ins2:'Choose "Add to Home Screen"',ins2b:'(scroll the list down if you don\'t see it)',ins3:'Tap "Add"',ins3b:'The icon appears on your home screen.',later:'Not now',ok:'Got it',insSafari:'On iPhone, open this site in Safari to install.'},
+ ko:{how:'방법 보기',more:'앱 더 보기',moreTitle:'Duriup 앱 더 보기',site:'사이트에서 모두 보기 ›',open:'열기',close:'닫기',fb:'의견 보내기',fbTitle:'의견 보내기',fbSub:'쉬웠던 것, 어려웠던 것, 있었으면 하는 것 — 한 줄이면 충분해요.',fbPh:'여기에 적어 주세요…',fbSend:'보내기',fbOk:'고맙습니다! 의견을 받았어요.',fbFail:'지금은 보내지 못했어요. WhatsApp 이나 이메일로 보내 주세요.',fbFirst:'먼저 의견을 써 주세요.',fbEmpty:'몇 글자라도 적어 주세요.',fbWa:'WhatsApp',fbMail:'이메일',fbOr:'또는',insTitle:'아이폰에 설치하기',insSub:'홈 화면에서 앱처럼 바로 열 수 있어요:',ins1:'공유 버튼을 누르세요',ins1b:'(Safari 아래나 위의 네모에 화살표)',ins2:'"홈 화면에 추가"를 고르세요',ins2b:'(안 보이면 목록을 아래로 내리세요)',ins3:'"추가"를 누르세요',ins3b:'홈 화면에 아이콘이 생겨요.',later:'나중에',ok:'알겠어요',insSafari:'아이폰에서는 Safari 로 이 사이트를 열어야 설치할 수 있어요.'},
+ zh:{how:'查看方法',more:'更多应用',moreTitle:'Duriup 的更多应用',site:'在网站上查看全部 ›',open:'打开',close:'关闭',fb:'发送意见',fbTitle:'您的意见',fbSub:'哪里好用、哪里难用、还缺什么?一句话就很有帮助。',fbPh:'在这里写…',fbSend:'发送',fbOk:'谢谢!我们收到了您的意见。',fbFail:'暂时无法发送。请通过 WhatsApp 或电子邮件发送。',fbFirst:'请先写下您的意见。',fbEmpty:'请至少写几个字。',fbWa:'WhatsApp',fbMail:'电子邮件',fbOr:'或',insTitle:'在 iPhone 上安装',insSub:'像应用一样从主屏幕直接打开:',ins1:'点"分享"',ins1b:'(Safari 底部或顶部带箭头的方框)',ins2:'选择"添加到主屏幕"',ins2b:'(看不到就把列表往下滑)',ins3:'点"添加"',ins3b:'图标会出现在主屏幕上。',later:'以后再说',ok:'知道了',insSafari:'在 iPhone 上请用 Safari 打开本网站来安装。'}
 };
 var C={app:'',appName:'',lang:function(){return 'pt';},track:function(){},houseUrl:'',houseFallback:null,formUrl:'',whatsapp:'5511955994522',email:'',stripMount:null,fbMount:null,iosGuide:true,rotateMs:6000,storePrefix:'dk_'};
 var ADS=[],idx=0,timer=null;
@@ -59,16 +62,17 @@ function css(){
  '.dk-ad div{min-width:0;transition:opacity .25s}.dk-ad.fade div,.dk-ad.fade img{opacity:0}'+
  '.dk-btn{flex:none;border:1px solid var(--bd2,rgba(127,127,127,.3));background:transparent;color:inherit;border-radius:10px;padding:7px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;min-height:44px}'+
  '.dk-fbbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--greenB,var(--bd2,rgba(127,127,127,.3)));background:var(--greenT,transparent);color:inherit;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}'+
- '.dk-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}'+
- '@media(min-width:600px){.dk-ov{align-items:center}}'+
+ '.dk-ov,.dk-ovn{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}'+
+ '@media(min-width:600px){.dk-ov,.dk-ovn{align-items:center}}'+
  '.dk-sh{width:100%;max-width:440px;max-height:86vh;overflow:auto;background:var(--bg2,var(--surf,#fff));color:var(--t1,#111);border-radius:20px;padding:18px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.45}'+
  '.dk-sh h3{margin:0 0 4px;font-size:18px}.dk-sh p.dk-sub{margin:0 0 12px;color:var(--t2,inherit);opacity:.9}'+
- '.dk-sh textarea{width:100%;box-sizing:border-box;min-height:110px;border:1px solid var(--dk-fi-bd,rgba(128,128,128,.55));border-radius:12px;padding:10px;font:inherit;background:var(--surf2,transparent);color:inherit;resize:vertical}'+
+ '.dk-sh textarea{width:100%;box-sizing:border-box;min-height:110px;border:1px solid var(--dk-fi-bd,rgba(128,128,128,.55));border-radius:12px;padding:10px;font:inherit;font-size:16px;background:var(--surf2,transparent);color:inherit;resize:vertical}'+
  '.dk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}'+
  '.dk-p{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--green,#00a85a);color:var(--onAccent,#fff);font:inherit;font-weight:700;cursor:pointer;padding:0 14px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}'+
  '.dk-s{min-height:44px;border:1px solid var(--bd2,rgba(127,127,127,.35));border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}'+
  '.dk-msg{margin-top:10px;font-weight:600}.dk-or{opacity:.7;font-size:12px;margin:12px 0 0}'+
  '.dk-list{display:flex;flex-direction:column;gap:8px}'+
+ '.dk-site{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;color:inherit;font-weight:600;text-decoration:underline}'+
  '.dk-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--bd,rgba(127,127,127,.22));border-radius:14px;color:inherit;text-decoration:none}'+
  '.dk-item img{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover}'+
  '.dk-item div{flex:1;min-width:0}.dk-item b{display:block}.dk-item span{display:block;font-size:12px;opacity:.8}'+
@@ -86,14 +90,14 @@ var IC_ADD='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="
 var IC_OK='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 
 /* ── 띄우는 화면(시트) 하나 ── */
-function sheet(html,onOpen){
- var ov=document.createElement('div');ov.className='dk-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+function sheet(html,onOpen,noNav){ // noNav(1.4.15): 뒤로 가기 칸을 남기지 않는 창 — 나가는 법 안내(여기서 뒤로 = 그대로 나감)
+ var ov=document.createElement('div');ov.className=noNav?'dk-ovn':'dk-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  ov.innerHTML='<div class="dk-sh">'+html+'</div>';
- function close(){if(!ov.parentNode)return;ov.parentNode.removeChild(ov);document.removeEventListener('keydown',key);ovClosed(ov);}
- function key(e){if(e.key==='Escape')close();}
+ function close(){if(!ov.parentNode)return;ov.parentNode.removeChild(ov);document.removeEventListener('keydown',key);if(!noNav)ovClosed(ov);}
+ function key(e){if(e.key==='Escape'&&(noNav||!NAV.cw))close();}
  ov.addEventListener('click',function(e){if(e.target===ov||e.target.hasAttribute('data-dk-close'))close();});
  document.addEventListener('keydown',key);
- document.body.appendChild(ov);ovOpened(ov,close); // 뒤로 가기 = 이 창만 닫기
+ document.body.appendChild(ov);if(!noNav)ovOpened(ov,close); // 뒤로 가기 = 이 창만 닫기
  if(onOpen)onOpen(ov.firstChild,close);
  return close;
 }
@@ -130,8 +134,10 @@ function openApps(){
  var LS=ADS.filter(function(a){return !/^yt-/.test(a.id||'');}); // 유튜브 채널은 "Nossos canais" 에 있음 [KIL 1211, 1.4.7]
  var h='<h3>'+esc(t('moreTitle'))+'</h3><p class="dk-sub"></p><div class="dk-list">';
  LS.forEach(function(a,i){h+='<a class="dk-item" data-dk-i="'+i+'" target="_blank" rel="noopener"><img alt="" loading="lazy"><div><b></b><span></span></div><em>'+esc(t('open'))+' ›</em></a>';});
- h+='</div><div class="dk-row"><button type="button" class="dk-s" style="flex:1" data-dk-close>'+esc(t('close'))+'</button></div>';
+ h+='</div><a class="dk-site" href="'+esc(siteApps())+'" target="_blank" rel="noopener" data-dk-lsite>'+esc(t('site'))+'</a>'; /* 1.4.14 사이트 전체 목록 [기획부·KIL 1219] */
+ h+='<div class="dk-row"><button type="button" class="dk-s" style="flex:1" data-dk-close>'+esc(t('close'))+'</button></div>';
  sheet(h,function(box){
+  var ls=box.querySelector('[data-dk-lsite]');if(ls)ls.onclick=function(){tr('mais_row',{row:'site_apps'});};
   box.querySelectorAll('.dk-item').forEach(function(it){
    var a=LS[+it.getAttribute('data-dk-i')];it.href=adHref(a);
    var im=it.querySelector('img');if(a.icon)im.src=a.icon;else im.style.visibility='hidden';im.alt=a.name;
@@ -462,20 +468,52 @@ function stats(opt){
 /* ── 6) 뒤로 가기 = 바로 전 단계 [KIL 1130] ──
  * 휴대폰 뒤로 가기(안드로이드 버튼·몸짓, 설치 앱 포함)를 누르면 앱이 닫히지 않고 바로 전 화면으로:
  *  열린 창(kit 시트·앱이 알려 준 창)이 있으면 그 창만 닫고, 없으면 바로 전 탭으로. 처음 화면에서만 앱을 나감.
+ * 1.4.15 nav.home(첫 화면 탭 id)을 주면: 첫 화면 → 다른 탭만 한 칸, 다른 탭끼리는 칸을 바꿔 치움, 첫 화면으로 가면 칸을 되돌림 → 어디서든 많아야 두 번이면 나감 [KIL 1219].
  * 앱이 넘기는 것: overlays(창 선택자 목록), showTab(탭 id 로 바꾸는 함수), tab(지금 탭 id). 탭을 사람이 바꿀 때 DuriupKit.navTab(id). */
 var NAV={on:false,skip:0,cur:null,inPop:false,opt:{}},OPEN=[];
+/* 1.4.15 nav.home 방식: "있어야 할 칸 수"(다른 탭이면 1 + 열린 창 수)를 세고 sync 가 실제 칸을 거기에 맞춘다. 되돌리는 중(wait)에는 기다렸다 다시 맞춤.
+ * 칸 = history 기록 {dkD:깊이,dkB:바닥 탭,dkTab:지금 탭}. nav.direct(앱이 history 를 따로 안 쓰는 앱만) + 안드로이드 설치 앱이면 기록 대신 CloseWatcher
+ * → 기록이 한 칸으로 남아 Sair 가 window.close() 로 앱을 정말 닫을 수 있다(기록이 두 칸 이상이면 크롬이 막음) [실측 1222 개인폰 크롬 159] */
+var WT=[];
+function want(){return (NAV.cur&&NAV.cur!==NAV.base?1:0)+OPEN.length;}
+function navSt(d,ov){var o={dkD:d,dkB:NAV.base,dkTab:d?NAV.cur:NAV.base};if(ov)o.dkOv=1;return o;}
+function navSync(){
+ if(NAV.cw){while(WT.length>want()){var w=WT.pop();w.onclose=null;try{w.destroy();}catch(e){}}
+  while(WT.length<want()){(function(){var w;try{w=new CloseWatcher();}catch(e){}if(!w){WT.push({destroy:function(){}});return;}
+   w.onclose=function(){var i=WT.indexOf(w);if(i<0)return;WT.splice(i,1);navDown(WT.length);};WT.push(w);})();}
+  return;}
+ if(NAV.wait)return;var n=want();
+ try{
+  if(NAV.d>n){NAV.wait=1;NAV.to=n;clearTimeout(NAV.tm);NAV.tm=setTimeout(function(){NAV.wait=0;var s=history.state;if(s&&typeof s.dkD==='number')NAV.d=s.dkD;else NAV.d=n;navSync();},500);history.go(n-NAV.d);return;}
+  while(NAV.d<n){NAV.d++;history.pushState(navSt(NAV.d,OPEN.length&&NAV.d>n-OPEN.length),'');}
+  var h=history.state||{},tb=NAV.d?NAV.cur:NAV.base;if(h.dkTab!==tb||h.dkD!==NAV.d)history.replaceState(Object.assign({},h,{dkD:NAV.d,dkB:NAV.base,dkTab:tb}),'');
+ }catch(e){NAV.d=n;}
+}
+// 뒤로 가기로 d 칸까지 내려옴 → 위 창부터 닫고, 창이 없으면 바닥 탭(첫 화면)으로
+function navDown(d){
+ while(want()>d){if(OPEN.length){var o=OPEN.pop();try{o.close();}catch(e){}tr('back_close',{});}
+  else navShow(NAV.base);}
+ navSync();}
+function navShow(t){NAV.inPop=true;NAV.cur=t;try{if(NAV.opt.showTab)NAV.opt.showTab(t);}catch(e){}NAV.inPop=false;tr('back_tab',{tab:t});}
+function navPop(ev){
+ var s=ev.state||{},d=s.dkD;if(typeof d!=='number')return; // 앱이 만든 칸
+ if(NAV.wait){NAV.d=d;if(d===NAV.to){NAV.wait=0;clearTimeout(NAV.tm);navSync();}return;}
+ var was=NAV.d;NAV.d=d;if(d<was)navDown(d);
+ else if(d>was){if(s.dkTab&&!s.dkOv&&s.dkTab!==NAV.cur&&!OPEN.length)navShow(s.dkTab);navSync();} // 앞으로 가기(PC)
+}
 function ovVis(e,spec){if(spec&&spec.openClass)return e.classList.contains(spec.openClass);var hc=(spec&&spec.hiddenClass)||NAV.opt.hiddenClass||'hidden';return !e.classList.contains(hc)&&!e.hidden;}
 // 1.4.3: 창을 hidden 속성으로 숨겨 두는 앱은 hidden 속성으로, class 로 숨기는 앱은 class 로 닫는다(열리기 전 모양을 기억) [앱기획 1208 점검 2, Câmbio]
 function hidMode(e,spec){if(spec&&spec.openClass)return 'open';var hc=(spec&&spec.hiddenClass)||NAV.opt.hiddenClass||'hidden';return e.classList.contains(hc)?'class':e.hidden?'attr':'';}
 function ovCloseFn(e,spec){return function(){if(spec&&spec.openClass){e.classList.remove(spec.openClass);return;}
  if(e._dkHm==='attr'){e.hidden=true;return;}e.classList.add((spec&&spec.hiddenClass)||NAV.opt.hiddenClass||'hidden');};}
 function ovOpened(el,close){if(!NAV.on)return;for(var i=0;i<OPEN.length;i++)if(OPEN[i].el===el)return;
- OPEN.push({el:el,close:close});try{history.pushState({dkOv:1,dkTab:NAV.cur},'');}catch(e){}}
-function ovClosed(el){if(!NAV.on)return;var i=-1;for(var j=0;j<OPEN.length;j++)if(OPEN[j].el===el)i=j;if(i<0)return;OPEN.splice(i,1);
+ OPEN.push({el:el,close:close});if(NAV.base){navSync();return;}try{history.pushState({dkOv:1,dkTab:NAV.cur},'');}catch(e){}}
+function ovClosed(el){if(!NAV.on)return;var i=-1;for(var j=0;j<OPEN.length;j++)if(OPEN[j].el===el)i=j;if(i<0)return;OPEN.splice(i,1);if(NAV.base){navSync();return;}
  if(el._dkPop){el._dkPop=false;return;}NAV.skip++;try{history.back();}catch(e){NAV.skip--;}} // 단추로 닫으면 그 창 몫의 기록도 지움
 function watch(e,spec){var was=ovVis(e,spec);if(!was)e._dkHm=hidMode(e,spec);if(was)ovOpened(e,ovCloseFn(e,spec));
  new MutationObserver(function(){var now=ovVis(e,spec);if(!now)e._dkHm=hidMode(e,spec)||e._dkHm;if(now===was)return;was=now;if(now)ovOpened(e,ovCloseFn(e,spec));else ovClosed(e);}).observe(e,{attributes:true,attributeFilter:['class','hidden']});}
 function onPop(ev){
+ if(NAV.base){if(!NAV.cw)navPop(ev);return;}
  if(NAV.skip>0){NAV.skip--;return;}
  if(OPEN.length){var o=OPEN[OPEN.length-1];o.el._dkPop=true;o.close();tr('back_close',{});return;}
  var t=ev.state&&ev.state.dkTab;
@@ -483,47 +521,52 @@ function onPop(ev){
 }
 function navInit(opt){
  if(NAV.on)return;NAV.on=true;NAV.opt=opt||{};NAV.cur=NAV.opt.tab||null;
- try{var s=history.state||{};if(!s.dkTab&&NAV.cur){s=Object.assign({},s,{dkTab:NAV.cur});history.replaceState(s,'');}}catch(e){}
+ if(NAV.opt.home){var hs=history.state||{};NAV.cur=NAV.cur||NAV.opt.home;
+  NAV.cw=!!NAV.opt.direct&&typeof window.CloseWatcher==='function'&&/Android/i.test(navigator.userAgent||'')&&(standalone()||inPlayApp());
+  NAV.d=!NAV.cw&&hs.dkD||0;NAV.base=NAV.opt.under===false?(NAV.d&&hs.dkB||NAV.cur):NAV.opt.home;
+  if(!NAV.cw&&!NAV.d)try{history.replaceState(Object.assign({},hs,navSt(0)),'');}catch(e){}
+  navSync();} // under:false = 링크로 다른 탭에서 시작해도 첫 화면을 밑에 깔지 않음
+ else try{var s=history.state||{};if(!s.dkTab&&NAV.cur){s=Object.assign({},s,{dkTab:NAV.cur});history.replaceState(s,'');}}catch(e){}
  (NAV.opt.overlays||[]).forEach(function(spec){var sel=typeof spec==='string'?spec:spec.sel,sp=typeof spec==='string'?null:spec;
   document.querySelectorAll(sel).forEach(function(e){watch(e,sp);});});
  window.addEventListener('popstate',onPop);
 }
-function navTab(t){if(!NAV.on||NAV.inPop||!t||t===NAV.cur)return;NAV.cur=t;try{history.pushState({dkTab:t},'');}catch(e){}}
+function navTab(t){if(!NAV.on||NAV.inPop||!t||t===NAV.cur)return;NAV.cur=t;if(NAV.base){navSync();return;}try{history.pushState({dkTab:t},'');}catch(e){}}
 
 /* ── 6) kit 1.4 설치 부품 + 더 보기 줄 목록 [기획부 1207 · KIL 1207 (가) 줄 목록, 제목 없음] ──
  * 시험: 주소에 ?dkenv=chrome|inapp|nosig|ios|ios26|ios18|iosbr|iosin|installed|off|store 를 붙이면 그 휴대폰 상태로 보임(견본 확인용). 1.4.3 부터 그 탭에 남고 ?dkenv=real 로 끝. */
 var TI={
  pt:{noIc:'Se o ícone não aparecer na tela inicial, procure na lista de apps.',ingT:'Instalando…',ingS:'O ícone aparece na tela inicial em alguns segundos (às vezes 1 minuto). Não precisa tocar de novo — depois é só abrir pelo ícone.',inst:'Instalar o app',instSub:'Fica um ícone no celular para abrir de novo',barT:'Instale o {app}',barS:'Para abrir de novo depois, sem procurar o link',barGo:'Instalar',done:'O app já está instalado ✅',
   gThis:'Este app',lang:'Idioma',theme:'Tema',gData:'Seus dados',bk:'Fazer cópia de segurança',bkIn:'Restaurar cópia',wipe:'Apagar tudo',gHelp:'Ajuda',guide:'Como usar (ver de novo)',about:'Sobre o app',aboutSub:'O que faz, perguntas e vídeos',fbSub:'Uma frase já ajuda muito',ct:'Fale conosco',gShare:'Compartilhar',sh:'Indicar a um amigo',shSub:'QR code, WhatsApp ou outro app',nt:'Avisos de novidades',ntSub:'Deixe seu e-mail uma vez só',ntOn:'Ativado ✅',gDuriup:'Duriup',apps:'Mais apps da Duriup',appsSub:'Grátis, feitos para o dia a dia',ch:'Nossos canais',chSub:'YouTube: Duriup · Sogno d’Argento · Cinema Ballad',ver:'versão',
-  cT:'Instalar o app',cS:'Toque em "Instalar" na janela que abrir.',
+  by:'Feito pela Duriup',cT:'Instalar o app',cS:'Toque em "Instalar" na janela que abrir.',
   aT:'Abra no Chrome para instalar',aS:'Este link abriu dentro de outro app (YouTube, Instagram, TikTok…), que não deixa instalar. No Chrome dá certo.',aGo:'Abrir no Chrome',copy:'Copiar endereço',copied:'Endereço copiado! Cole no Chrome.',
   mT:'Ou pelo menu',m1:'Toque em ⋮ (canto de cima)',m2:'Se aparecer, toque em "Abrir no Chrome"',m3:'Toque em "Instalar app" ou "Adicionar à tela inicial"',
   iT:'Abra no Safari para adicionar',iS:'Este link abriu dentro de outro app (Instagram, Facebook, leitor de QR…), que não deixa adicionar à tela de início. Toque em ⋯ ou na bússola e escolha "Abrir no Safari" — ou copie o endereço e cole no Safari.',copiedI:'Endereço copiado! Cole no Safari.',barTI:'{app} na tela de início',barGoI:'Adicionar',instI:'Adicionar à tela de início',instSubI:'Fica um ícone para abrir como app',gT:'Adicionar à tela de início',gS:'No iPhone não existe botão de instalar: são 3 toques no Safari.',gSb:'No iPhone não existe botão de instalar: são 3 toques neste navegador.',g1:'Toque em ⋯ e depois em Compartilhar',g1b:'Se o botão Compartilhar ⬆︎ já aparecer na barra, toque nele direto.',g1o:'Toque em Compartilhar ⬆︎',g1ob:'O quadrado com a seta, embaixo ou no topo do Safari.',g2:'Escolha "Adicionar à Tela de Início"',g2b:'Role a lista para baixo se não aparecer.',g3:'Deixe "Abrir como app web" ligado e toque em "Adicionar"',g3o:'Toque em "Adicionar"',g3b:'O ícone aparece na tela de início.',b1:'Toque em Compartilhar ⬆︎',b1b:'Na barra de endereço (em cima) ou no menu ⋯ → Compartilhar.',b3b:'O ícone abre neste navegador.',after:'Pronto? Abra sempre pelo ícone na tela de início. Links e QR codes continuam abrindo no navegador.',
   dT:'Instalar no computador',dS:'No Chrome, clique no ícone de instalar no fim da barra de endereço (ou ⋮ → "Instalar").'},
  es:{noIc:'Si no ves el ícono en la pantalla de inicio, búscalo en la lista de apps.',ingT:'Instalando…',ingS:'El ícono aparece en la pantalla de inicio en unos segundos (a veces 1 minuto). No hace falta tocar de nuevo; luego ábrela desde el ícono.',inst:'Instalar la app',instSub:'Queda un ícono en el celular para abrir de nuevo',barT:'Instala {app}',barS:'Para abrirla de nuevo, sin buscar el enlace',barGo:'Instalar',done:'La app ya está instalada ✅',
   gThis:'Esta app',lang:'Idioma',theme:'Tema',gData:'Tus datos',bk:'Hacer copia de seguridad',bkIn:'Restaurar copia',wipe:'Borrar todo',gHelp:'Ayuda',guide:'Cómo usar (ver de nuevo)',about:'Sobre la app',aboutSub:'Qué hace, preguntas y videos',fbSub:'Una frase ya ayuda mucho',ct:'Contáctanos',gShare:'Compartir',sh:'Recomendar a un amigo',shSub:'Código QR, WhatsApp u otra app',nt:'Avisos de novedades',ntSub:'Deja tu correo una sola vez',ntOn:'Activado ✅',gDuriup:'Duriup',apps:'Más apps de Duriup',appsSub:'Gratis, para el día a día',ch:'Nuestros canales',chSub:'YouTube: Duriup · Sogno d’Argento · Cinema Ballad',ver:'versión',
-  cT:'Instalar la app',cS:'Toca "Instalar" en la ventana que se abre.',
+  by:'Hecho por Duriup',cT:'Instalar la app',cS:'Toca "Instalar" en la ventana que se abre.',
   aT:'Abre en Chrome para instalar',aS:'Este enlace se abrió dentro de otra app (YouTube, Instagram, TikTok…), que no deja instalar. En Chrome sí funciona.',aGo:'Abrir en Chrome',copy:'Copiar dirección',copied:'¡Dirección copiada! Pégala en Chrome.',
   mT:'O desde el menú',m1:'Toca ⋮ (arriba)',m2:'Si aparece, toca "Abrir en Chrome"',m3:'Toca "Instalar app" o "Agregar a inicio"',
   iT:'Abre en Safari para agregar',iS:'Este enlace se abrió dentro de otra app (Instagram, Facebook, lector de QR…), que no deja agregar a la pantalla de inicio. Toca ⋯ o la brújula y elige "Abrir en Safari", o copia la dirección y pégala en Safari.',copiedI:'¡Dirección copiada! Pégala en Safari.',barTI:'{app} en tu pantalla de inicio',barGoI:'Agregar',instI:'Agregar a pantalla de inicio',instSubI:'Queda un ícono para abrirla como app',gT:'Agregar a pantalla de inicio',gS:'En el iPhone no hay botón de instalar: son 3 toques en Safari.',gSb:'En el iPhone no hay botón de instalar: son 3 toques en este navegador.',g1:'Toca ⋯ y luego Compartir',g1b:'Si el botón Compartir ⬆︎ ya aparece en la barra, tócalo directo.',g1o:'Toca Compartir ⬆︎',g1ob:'El cuadrado con flecha, abajo o arriba en Safari.',g2:'Elige "Agregar a pantalla de inicio"',g2b:'Desliza la lista hacia abajo si no aparece.',g3:'Deja "Abrir como app web" activado y toca "Agregar"',g3o:'Toca "Agregar"',g3b:'El ícono aparece en la pantalla de inicio.',b1:'Toca Compartir ⬆︎',b1b:'En la barra de direcciones (arriba) o en el menú ⋯ → Compartir.',b3b:'El ícono abre en este navegador.',after:'¿Listo? Ábrela siempre desde el ícono de la pantalla de inicio. Los enlaces y códigos QR siguen abriendo en el navegador.',
   dT:'Instalar en la computadora',dS:'En Chrome, haz clic en el ícono de instalar al final de la barra de direcciones (o ⋮ → "Instalar").'},
  en:{noIc:'If the icon isn’t on your home screen, look for it in your app list.',ingT:'Installing…',ingS:'The icon shows up on your home screen in a few seconds (sometimes a minute). No need to tap again — then just open it from the icon.',inst:'Install the app',instSub:'Get an icon on your phone to open it again',barT:'Install {app}',barS:'Open it again later without hunting for the link',barGo:'Install',done:'The app is already installed ✅',
   gThis:'This app',lang:'Language',theme:'Theme',gData:'Your data',bk:'Back up',bkIn:'Restore backup',wipe:'Erase everything',gHelp:'Help',guide:'How to use (see again)',about:'About the app',aboutSub:'What it does, FAQ and videos',fbSub:'One sentence already helps a lot',ct:'Contact us',gShare:'Share',sh:'Share with a friend',shSub:'QR code, WhatsApp or another app',nt:'Update notices',ntSub:'Leave your email just once',ntOn:'On ✅',gDuriup:'Duriup',apps:'More Duriup apps',appsSub:'Free, made for everyday life',ch:'Our channels',chSub:'YouTube: Duriup · Sogno d’Argento · Cinema Ballad',ver:'version',
-  cT:'Install the app',cS:'Tap "Install" in the window that opens.',
+  by:'Made by Duriup',cT:'Install the app',cS:'Tap "Install" in the window that opens.',
   aT:'Open in Chrome to install',aS:'This link opened inside another app (YouTube, Instagram, TikTok…), which does not allow installing. It works in Chrome.',aGo:'Open in Chrome',copy:'Copy address',copied:'Address copied! Paste it in Chrome.',
   mT:'Or use the menu',m1:'Tap ⋮ (top corner)',m2:'If you see it, tap "Open in Chrome"',m3:'Tap "Install app" or "Add to Home screen"',
   iT:'Open in Safari to add it',iS:'This link opened inside another app (Instagram, Facebook, a QR reader…), which can’t add it to the Home Screen. Tap ⋯ or the compass and choose "Open in Safari" — or copy the address and paste it in Safari.',copiedI:'Address copied! Paste it in Safari.',barTI:'{app} on your Home Screen',barGoI:'Add',instI:'Add to Home Screen',instSubI:'Get an icon to open it like an app',gT:'Add to Home Screen',gS:'iPhone has no install button: it takes 3 taps in Safari.',gSb:'iPhone has no install button: it takes 3 taps in this browser.',g1:'Tap ⋯, then Share',g1b:'If the Share button ⬆︎ is already on the bar, tap it directly.',g1o:'Tap Share ⬆︎',g1ob:'The square with an arrow, at the bottom or top of Safari.',g2:'Choose "Add to Home Screen"',g2b:'Scroll down the list if you don’t see it.',g3:'Keep "Open as Web App" on and tap "Add"',g3o:'Tap "Add"',g3b:'The icon appears on your Home Screen.',b1:'Tap Share ⬆︎',b1b:'In the address bar (top) or in the ⋯ menu → Share.',b3b:'The icon opens in this browser.',after:'Done? Always open it from the Home Screen icon. Links and QR codes still open in the browser.',
   dT:'Install on your computer',dS:'In Chrome, click the install icon at the end of the address bar (or ⋮ → "Install").'},
  ko:{noIc:'아이콘이 안 보이면 앱 목록에서 찾으세요.',ingT:'설치 중이에요',ingS:'잠시 뒤(길면 1분) 홈 화면에 아이콘이 생겨요. 다시 누르지 않아도 돼요. 그다음엔 아이콘으로 여세요.',inst:'앱 설치',instSub:'휴대폰에 아이콘이 생겨 다시 열 수 있어요',barT:'{app} 설치하기',barS:'링크를 다시 찾지 않고 바로 열 수 있어요',barGo:'설치',done:'이미 설치되어 있어요 ✅',
   gThis:'이 앱',lang:'언어',theme:'화면 테마',gData:'내 자료',bk:'백업 만들기',bkIn:'백업 되살리기',wipe:'모두 지우기',gHelp:'도움말',guide:'사용법 다시 보기',about:'앱 소개',aboutSub:'하는 일, 자주 묻는 질문, 영상',fbSub:'한 줄이면 큰 도움이 돼요',ct:'문의하기',gShare:'알리기',sh:'친구에게 알려주기',shSub:'QR 코드, 왓츠앱, 다른 앱',nt:'새 소식 알림',ntSub:'이메일을 한 번만 남겨 주세요',ntOn:'켜짐 ✅',gDuriup:'Duriup',apps:'Duriup 의 다른 앱',appsSub:'무료, 매일 쓰는 앱',ch:'우리 채널',chSub:'유튜브: Duriup · Sogno d’Argento · Cinema Ballad',ver:'버전',
-  cT:'앱 설치',cS:'열리는 창에서 [설치]를 누르세요.',
+  by:'Duriup 이 만들었어요',cT:'앱 설치',cS:'열리는 창에서 [설치]를 누르세요.',
   aT:'크롬에서 열어 설치하세요',aS:'이 링크가 다른 앱(유튜브·인스타·틱톡 등) 안에서 열려서 설치가 안 돼요. 크롬에서는 돼요.',aGo:'크롬으로 열기',copy:'주소 복사',copied:'주소를 복사했어요. 크롬에 붙여 넣으세요.',
   mT:'또는 메뉴로',m1:'위쪽 ⋮ 누르기',m2:'보이면 "크롬에서 열기" 누르기',m3:'"앱 설치" 또는 "홈 화면에 추가" 누르기',
   iT:'사파리에서 열어 추가하세요',iS:'이 링크가 다른 앱(인스타그램·페이스북·QR 앱 등) 안에서 열려서 홈 화면에 추가할 수 없어요. ⋯ 또는 나침반을 눌러 "Safari로 열기"를 고르거나, 주소를 복사해 사파리에 붙여 넣으세요.',copiedI:'주소를 복사했어요. 사파리에 붙여 넣으세요.',barTI:'{app} 홈 화면에 추가',barGoI:'추가',instI:'홈 화면에 추가',instSubI:'아이콘이 생겨 앱처럼 열 수 있어요',gT:'홈 화면에 추가',gS:'아이폰에는 설치 단추가 없어요. 사파리에서 세 번만 누르면 돼요.',gSb:'아이폰에는 설치 단추가 없어요. 이 브라우저에서 세 번만 누르면 돼요.',g1:'⋯ 를 누른 뒤 공유 누르기',g1b:'막대에 공유 ⬆︎ 단추가 보이면 바로 누르세요.',g1o:'공유 ⬆︎ 누르기',g1ob:'네모에 화살표 단추예요. 사파리 아래나 위에 있어요.',g2:'"홈 화면에 추가" 고르기',g2b:'안 보이면 목록을 아래로 내리세요.',g3:'"웹 앱으로 열기"를 켠 채로 "추가" 누르기',g3o:'"추가" 누르기',g3b:'홈 화면에 아이콘이 생겨요.',b1:'공유 ⬆︎ 누르기',b1b:'위쪽 주소창에 있어요. 없으면 ⋯ 메뉴 → 공유.',b3b:'아이콘을 누르면 이 브라우저로 열려요.',after:'다 됐으면 늘 홈 화면 아이콘으로 여세요. 링크나 QR 코드로 열면 브라우저로 열려요.',
   dT:'컴퓨터에 설치',dS:'크롬 주소창 오른쪽 끝의 설치 아이콘(또는 ⋮ → "설치")을 누르세요.'},
  zh:{noIc:'如果主屏幕上没看到图标，请在应用列表里找。',ingT:'正在安装…',ingS:'几秒后（有时要 1 分钟）主屏幕上会出现图标。不用再点一次，之后从图标打开就行。',inst:'安装应用',instSub:'手机上会有图标，随时再打开',barT:'安装 {app}',barS:'以后不用再找链接就能打开',barGo:'安装',done:'应用已经安装好了 ✅',
   gThis:'本应用',lang:'语言',theme:'主题',gData:'我的数据',bk:'备份',bkIn:'恢复备份',wipe:'全部清除',gHelp:'帮助',guide:'使用方法（再看一次）',about:'关于本应用',aboutSub:'功能、常见问题和视频',fbSub:'一句话就很有帮助',ct:'联系我们',gShare:'分享',sh:'推荐给朋友',shSub:'二维码、WhatsApp 或其他应用',nt:'新消息通知',ntSub:'留一次邮箱就行',ntOn:'已开启 ✅',gDuriup:'Duriup',apps:'Duriup 的更多应用',appsSub:'免费，日常好用',ch:'我们的频道',chSub:'YouTube：Duriup · Sogno d’Argento · Cinema Ballad',ver:'版本',
-  cT:'安装应用',cS:'在打开的窗口里点"安装"。',
+  by:'Duriup 出品',cT:'安装应用',cS:'在打开的窗口里点"安装"。',
   aT:'用 Chrome 打开来安装',aS:'这个链接是在别的应用（YouTube、Instagram、TikTok 等）里打开的，不能安装。用 Chrome 就可以。',aGo:'用 Chrome 打开',copy:'复制网址',copied:'网址已复制！粘贴到 Chrome 里。',
   mT:'或者用菜单',m1:'点右上角 ⋮',m2:'如果看到，点"在 Chrome 中打开"',m3:'点"安装应用"或"添加到主屏幕"',
   iT:'用 Safari 打开来添加',iS:'这个链接是在别的应用（Instagram、Facebook、扫码应用等）里打开的，不能添加到主屏幕。点 ⋯ 或指南针，选"在 Safari 中打开"；或复制网址粘贴到 Safari。',copiedI:'网址已复制！粘贴到 Safari 里。',barTI:'把 {app} 放到主屏幕',barGoI:'添加',instI:'添加到主屏幕',instSubI:'会有图标，像应用一样打开',gT:'添加到主屏幕',gS:'iPhone 没有安装按钮：在 Safari 里点 3 下就好。',gSb:'iPhone 没有安装按钮：在这个浏览器里点 3 下就好。',g1:'点 ⋯，再点"共享"',g1b:'如果栏上已经有共享按钮 ⬆︎，直接点它。',g1o:'点共享 ⬆︎',g1ob:'方框加箭头，在 Safari 底部或顶部。',g2:'选"添加到主屏幕"',g2b:'看不到就把列表往下滑。',g3:'保持"作为网页 App 打开"开启，点"添加"',g3o:'点"添加"',g3b:'主屏幕上会出现图标。',b1:'点共享 ⬆︎',b1b:'在地址栏（上方），或 ⋯ 菜单 → 共享。',b3b:'图标会用这个浏览器打开。',after:'好了吗？以后都从主屏幕图标打开。链接和二维码还是会在浏览器里打开。',
@@ -541,6 +584,12 @@ Object.assign(TI.es,{cpT:'Copia aquí',cpS:'Este navegador no dejó copiar. Mant
 Object.assign(TI.en,{cpT:'Copy it here',cpS:'This browser didn’t allow copying. Touch and hold the text below and choose "Copy".',sf:'Open in Safari'});
 Object.assign(TI.ko,{cpT:'여기서 복사하세요',cpS:'이 브라우저가 복사를 막았어요. 아래 글을 길게 눌러 "복사"를 고르세요.',sf:'Safari로 열기'});
 Object.assign(TI.zh,{cpT:'在这里复制',cpS:'这个浏览器不允许复制。请长按下面的文字，选择"复制"。',sf:'在 Safari 中打开'});
+// 1.4.15 문구: 나가기 · 만든 사람에게 연락 [KIL 1219·1222]
+Object.assign(TI.pt,{ex:'Sair',exQ:'Sair do app?',exY:'Sim',exN:'Não',exTab:'Pode fechar esta aba',exTabS:'O navegador não deixa o site se fechar sozinho. É assim:',exApp:'Para sair, vá para a tela inicial',exAppS:'Este celular não deixou o app se fechar sozinho. É assim:',exHome:'Deslize o dedo de baixo para cima — ou aperte o botão do meio, embaixo da tela.',exNum:'Toque no quadradinho com um número, perto do endereço do site.',exNumB:'Toque no quadradinho com um número, embaixo da tela.',exSaf:'Toque nos dois quadradinhos, embaixo à direita.',exDots:'Toque nos três pontinhos ••• e depois em "Todas as Abas".',exX:'Toque no X desta página.',exDesk:'Clique no X da aba, no alto da janela.',exIn:'Toque no X (ou na seta ←), no alto da tela.',exOr:'Ou só volte para a tela inicial do celular.',exStay:'Continuar usando',par:'Parcerias e criadores: fale com a gente'});
+Object.assign(TI.es,{ex:'Salir',exQ:'¿Salir de la app?',exY:'Sí',exN:'No',exTab:'Puedes cerrar esta pestaña',exTabS:'El navegador no deja que el sitio se cierre solo. Se hace así:',exApp:'Para salir, ve a la pantalla de inicio',exAppS:'Este celular no dejó que la app se cerrara sola. Se hace así:',exHome:'Desliza el dedo de abajo hacia arriba — o pulsa el botón del medio, abajo de la pantalla.',exNum:'Toca el cuadradito con un número, cerca de la dirección del sitio.',exNumB:'Toca el cuadradito con un número, abajo de la pantalla.',exSaf:'Toca los dos cuadraditos, abajo a la derecha.',exDots:'Toca los tres puntitos ••• y luego "Todas las pestañas".',exX:'Toca la X de esta página.',exDesk:'Haz clic en la X de la pestaña, arriba en la ventana.',exIn:'Toca la X (o la flecha ←), arriba en la pantalla.',exOr:'O simplemente vuelve a la pantalla de inicio del celular.',exStay:'Seguir usando',par:'Alianzas y creadores: habla con nosotros'});
+Object.assign(TI.en,{ex:'Exit',exQ:'Exit the app?',exY:'Yes',exN:'No',exTab:'You can close this tab',exTabS:'The browser doesn’t let a site close itself. Here is how:',exApp:'To exit, go to your home screen',exAppS:'This phone didn’t let the app close itself. Here is how:',exHome:'Swipe up from the bottom — or press the middle button at the bottom of the screen.',exNum:'Tap the small square with a number, near the site address.',exNumB:'Tap the small square with a number, at the bottom of the screen.',exSaf:'Tap the two small squares, at the bottom right.',exDots:'Tap the three dots ••• and then "All Tabs".',exX:'Tap the X on this page.',exDesk:'Click the X on the tab, at the top of the window.',exIn:'Tap the X (or the ← arrow), at the top of the screen.',exOr:'Or just go back to your phone’s home screen.',exStay:'Keep using',par:'Partners and creators: talk to us'});
+Object.assign(TI.ko,{ex:'나가기',exQ:'앱에서 나갈까요?',exY:'네',exN:'아니요',exTab:'이 탭을 닫으면 돼요',exTabS:'사이트는 스스로 닫힐 수 없어요. 이렇게 하세요:',exApp:'홈 화면으로 가면 나가져요',exAppS:'이 휴대폰에서는 앱이 스스로 닫히지 못했어요. 이렇게 하세요:',exHome:'화면 맨 아래에서 위로 쓸어 올리세요 — 또는 화면 아래 가운데 버튼을 누르세요.',exNum:'사이트 주소 옆의 숫자가 든 작은 네모를 누르세요.',exNumB:'화면 아래의 숫자가 든 작은 네모를 누르세요.',exSaf:'오른쪽 아래의 겹친 네모 두 개를 누르세요.',exDots:'점 세 개 ••• 를 누르고 "모든 탭"을 누르세요.',exX:'이 페이지의 X 를 누르세요.',exDesk:'창 맨 위, 이 탭의 X 를 누르세요.',exIn:'화면 맨 위의 X(또는 ← 화살표)를 누르세요.',exOr:'그냥 휴대폰 홈 화면으로 가도 돼요.',exStay:'계속 쓰기',par:'제휴·크리에이터: 이야기 나눠요'});
+Object.assign(TI.zh,{ex:'退出',exQ:'要退出应用吗?',exY:'是',exN:'否',exTab:'关闭这个标签页就可以了',exTabS:'浏览器不允许网站自己关闭。请这样做:',exApp:'回到主屏幕就退出了',exAppS:'这部手机没有让应用自己关闭。请这样做:',exHome:'从屏幕底部向上滑，或者按屏幕底部中间的按钮。',exNum:'点网址旁边带数字的小方框。',exNumB:'点屏幕底部带数字的小方框。',exSaf:'点右下角重叠的两个小方框。',exDots:'点三个点 •••，再点"所有标签页"。',exX:'点这个页面上的 X。',exDesk:'点窗口顶部这个标签页上的 X。',exIn:'点屏幕顶部的 X(或 ← 箭头)。',exOr:'也可以直接回到手机主屏幕。',exStay:'继续使用',par:'合作与创作者:联系我们'});
 function ti(k){var s=(TI[L()]&&TI[L()][k]);if(s===undefined)s=TI.pt[k];return String(s===undefined?k:s).split('{app}').join(C.appName||C.app);}
 var BIP=null;
 /* 1.4.1 "이 폰에 앱이 있다" 표시 [SorteMax 1207 KIL 휴대폰 실측 → kit 한 곳으로, 기획부 1208]
@@ -635,12 +684,18 @@ function cssInst(){
  '.dk-l-r .dk-m-ic{width:38px;height:38px}.dk-l-r strong{display:block;font-size:.92rem;font-weight:600}.dk-l-r small{display:block;font-size:.75rem;color:'+T2+'}'+
  '.dk-l-r .dk-l-v{margin-left:auto;color:'+T2+';font-size:.8rem;white-space:nowrap}.dk-l-r .dk-l-go{margin-left:auto;color:'+T3+';font-size:1.1rem}'+
  '.dk-l-inst .dk-l-box{border:none;background:linear-gradient(135deg,'+G+',var(--green2,#008549))}.dk-l-inst .dk-l-r{color:#fff}.dk-l-inst .dk-l-r small{color:rgba(255,255,255,.85)}.dk-l-inst .dk-m-ic{background:rgba(255,255,255,.2)}.dk-l-inst .dk-l-go{color:#fff}'+
+ '.dk-l-lema{text-align:center;margin:20px 0 0;font-size:.84rem;line-height:1.5;color:'+T2+'}.dk-l-lema p{margin:0}.dk-l-lema span{font-style:italic}'+
  '.dk-l-foot{text-align:center;font-size:.76rem;color:'+T2+'}.dk-l-foot a{color:'+T2+';display:inline-flex;align-items:center;min-height:44px;padding:0 6px}'+
  '.dk-sh .dk-m{margin-top:2px}.dk-sh .dk-m-box{border:none;padding:0;background:none}'+
  /* 1.4.10 색 바탕 위 짙은 글 */
  '.dk-ink-d,.dk-ink-d .dk-l-r,.dk-ink-d .dk-l-r small,.dk-ink-d .dk-l-go,.dk-l-inst .dk-ink-d .dk-l-r,.dk-l-inst .dk-ink-d .dk-l-r small,.dk-l-inst .dk-ink-d .dk-l-go{color:#0d1712!important}.dk-l-inst .dk-ink-d .dk-m-ic{background:rgba(0,0,0,.12)!important}'+
  /* 1.4.9 머리줄 단추(SorteMax .icon-btn 모양) */
- '.dk-hd{display:inline-flex;align-items:center;gap:6px;flex:none}.dk-hb{min-width:40px;height:40px;padding:0 10px;border-radius:14px;background:'+S2+';border:1px solid '+BD+';color:'+T1+';font:inherit;font-size:.8rem;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap}.dk-hb:active{transform:scale(.94)}.dk-hb-q{font-size:1rem;font-weight:800}'+
+ '.dk-hd{display:inline-flex;align-items:center;gap:6px;flex:none}.dk-hb{min-width:40px;height:40px;padding:0 10px;border-radius:14px;background:'+S2+';border:1px solid '+BD+';color:'+T1+';font:inherit;font-size:.8rem;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap}.dk-hb:active{transform:scale(.94)}.dk-hb-q{font-size:1rem;font-weight:800}.dk-hb{position:relative}.dk-hb::after{content:"";position:absolute;inset:-4px -3px}.dk-hb-x{font-size:.9rem;padding:0 12px}'+
+ /* 1.4.15 나가기 창 — 큰 글씨·큰 단추 */
+ '.dk-ex{text-align:center}.dk-ex h3{font-size:1.45rem;line-height:1.3;margin:8px 0 14px}.dk-ex-b{display:block;width:100%;min-height:60px;margin-top:10px;border-radius:16px;font:inherit;font-size:1.2rem;font-weight:700;cursor:pointer}.dk-ex-n{background:'+S2+';border:1.5px solid '+BD+';color:'+T1+'}'+
+ '.dk-ex-s{margin:0 0 10px;font-size:1rem;line-height:1.45;color:'+T2+'}.dk-ex-st{display:flex;justify-content:center;gap:14px;margin:6px 0 10px}.dk-ex-st>div{flex:1;max-width:240px}.dk-ex-st p{margin:8px 0 0;font-size:1.02rem;line-height:1.4}.dk-ex-pic{width:100%;max-width:130px;height:auto;color:'+T1+'}'+
+ '.dk-ex-r,.dk-ex-a{stroke:'+G+'}.dk-ex-r{animation:dkexr 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes dkexr{50%{transform:scale(1.18)}}@media(prefers-reduced-motion:reduce){.dk-ex-r{animation:none}}'+
+ '.dk-l-par{display:flex;flex-direction:column;align-items:center;margin-top:6px}.dk-l-par a{color:'+T1+';text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}'+
  /* 1.4.9 언어 창(SorteMax 방식) */
  '.dk-lg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.dk-lg button{min-height:52px;border-radius:14px;background:'+S2+';border:1.5px solid '+BD+';color:'+T1+';font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}'+
  '.dk-lg button.on{border-color:'+G+';background:'+GT+';color:'+G+'}'+
@@ -663,6 +718,8 @@ function lrow(ic,title,sub,act,opt){opt=opt||{};var tag=opt.href?'a':'button',at
  return '<'+tag+' class="dk-l-r"'+at+' data-dk-l="'+esc(act)+'"><span class="dk-m-ic">'+esc(ic)+'</span><span><strong>'+esc(title)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(opt.val?'<span class="dk-l-v">'+esc(opt.val)+'</span>':'<span class="dk-l-go">›</span>')+'</'+tag+'>';}
 function lgrp(h,rows,cls){return rows.length?'<div class="dk-l-g '+(cls||'')+'">'+(h?'<div class="dk-l-h">'+esc(h)+'</div>':'')+'<div class="dk-l-box">'+rows.join('')+'</div></div>':'';}
 var LN={pt:'Português',es:'Español',en:'English',ko:'한국어',zh:'中文'};
+var LEMA='do bolso ao negócio.'; // 두리업 표어 [KIL 1218] — 번역하지 않음
+function siteApps(){var u='https://duriup.com.br/apps/';try{var x=new URL(u);x.searchParams.set('utm_source',C.app||'app');x.searchParams.set('utm_medium','app');x.searchParams.set('utm_campaign','mais_lema');u=x.toString();}catch(e){}return u;}
 function renderMais(){
  var m=MC.mount;if(!m)return;if(MC.layout==='box')return renderMaisBox(); // 옛 큰 상자 모양이 꼭 필요할 때만
  cssInst();
@@ -682,9 +739,12 @@ function renderMais(){
  h+=lgrp(ti('gShare'),g4);
  h+=lgrp(ti('gDuriup'),[lrow('📱',ti('apps'),ti('appsSub'),'apps'),lrow('▶️',ti('ch'),ti('chSub'),'ch')]);
  if(MC.card){if(typeof MC.card==='string'){var cq=document.querySelector(MC.card);if(cq)MC.card=cq;}h+='<div data-dk-l-card></div>';} /* 카드는 요소로 기억 — 다시 그릴 때 innerHTML 로 지워져도 다시 붙임 [Cine 1213] */
+ h+='<div class="dk-l-lema"><p>'+esc(ti('by'))+' — <span lang="pt-BR">'+esc(LEMA)+'</span></p>'+
+  '<div class="dk-l-par"><a href="mailto:contato@duriup.com.br?subject='+encodeURIComponent('Parceria — '+(C.appName||C.app))+'" data-dk-par="mail">'+esc(ti('par'))+'</a><a href="https://www.instagram.com/duriup.br/" target="_blank" rel="noopener" data-dk-par="insta">Instagram @duriup.br</a></div></div>'; /* 1.4.15 만든 사람에게 연락 [KIL 1222] */ /* 1.4.13 표어 [KIL 1218] · 1.4.14 둘째 줄은 앱 목록 창 맨 아래로 [기획부 1219] */
  h+='<p class="dk-l-foot">'+(MC.privacyUrl?'<a href="'+esc(MC.privacyUrl)+'">'+esc(tm('priv'))+'</a> · ':'')+(MC.version?esc(ti('ver'))+' '+esc(MC.version)+' · ':'')+'Duriup</p></div>';
  m.innerHTML=h;
  if(MC.card){var cd=typeof MC.card==='string'?document.querySelector(MC.card):MC.card;if(cd)m.querySelector('[data-dk-l-card]').appendChild(cd);}
+ m.querySelectorAll('[data-dk-par]').forEach(function(b){b.addEventListener('click',function(){tr('partner_tap',{to:b.getAttribute('data-dk-par')});});});
  m.querySelectorAll('[data-dk-l]').forEach(function(b){b.addEventListener('click',function(e){var a=b.getAttribute('data-dk-l');tr('mais_row',{row:a});
   if(a==='about')return;if(a.indexOf('set')===0){var x=MC.settings[+a.slice(3)];if(x&&x.onClick){e.preventDefault();x.onClick();}return;}
   e.preventDefault();maisAct(a);});});
@@ -722,21 +782,56 @@ function openLang(){
 function isDark(){var o=MC.theme||{};var v=o.get?o.get():'';if(v==='dark'||v===true)return true;if(v==='light'||v===false)return false;return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}
 function swRow(){var on=isDark();return '<button type="button" class="dk-l-r" role="switch" aria-checked="'+on+'" data-dk-l="theme"><span class="dk-m-ic">🌙</span><span><strong>'+esc(ti('dark'))+'</strong></span><span class="dk-sw" aria-hidden="true"><i></i></span></button>';}
 function toggleTheme(place){var o=MC.theme;var to=isDark()?'light':'dark';o.set(to);tr('theme_switch',{theme:to,place:place||'mais'});themeSync();}
-/* 테마가 바뀌면 더 보기 스위치·머리 단추 표시를 맞춤(앱이 다른 곳에서 바꿨을 때도 DuriupKit.themeSync()) */
-function themeSync(){inkSoon();var d=isDark();var r=MC.mount&&MC.mount.querySelector&&MC.mount.querySelector('[data-dk-l=theme]');if(r)r.setAttribute('aria-checked',String(d));
- var h=HC.mount&&HC.mount.querySelector&&HC.mount.querySelector('[data-dk-h=theme]');if(h){h.setAttribute('aria-pressed',String(d));h.textContent=d?'🌙':'☀️';}}
-/* 머리줄 단추(SorteMax 모양) = (?) 도움말 · 테마 · 🌐 언어 [KIL 1213]. 앱은 머리줄 오른쪽에 빈 칸을 두고 mountHead({mount:'#dkHead', help:fn}) */
+/* 테마가 바뀌면 더 보기 스위치 표시를 맞춤(앱이 다른 곳에서 바꿨을 때도 DuriupKit.themeSync()) */
+function themeSync(){inkSoon();var d=isDark();var r=MC.mount&&MC.mount.querySelector&&MC.mount.querySelector('[data-dk-l=theme]');if(r)r.setAttribute('aria-checked',String(d));}
+/* 머리줄 단추(SorteMax 모양) = (?) 도움말 · Sair(나가기) [KIL 1219]. 앱은 머리줄 오른쪽에 빈 칸을 두고 mountHead({mount:'#dkHead', help:fn}) */
 var HC={};
 function mountHead(o){HC=o||{};HC.mount=typeof HC.mount==='string'?document.querySelector(HC.mount):HC.mount;renderHead();}
 function headHelp(){if(HC.help)return HC.help;if(hwSteps().length)return function(){openHowto(0);};return MC.guide||null;}
-function renderHead(){var m=HC.mount;if(!m)return;cssInst();
- var help=headHelp(),th=MC.theme&&MC.theme.set,lg=MC.lang,h='';
- if(help)h+='<button type="button" class="dk-hb dk-hb-q" data-dk-h="help" aria-label="'+esc(ti('howto'))+'" title="'+esc(ti('howto'))+'">?</button>';
- if(th){var d=isDark();h+='<button type="button" class="dk-hb" data-dk-h="theme" aria-pressed="'+d+'" aria-label="'+esc(ti('dark'))+'" title="'+esc(ti('dark'))+'">'+(d?'🌙':'☀️')+'</button>';}
- if(lg)h+='<button type="button" class="dk-hb" data-dk-h="lang" aria-label="'+esc(ti('lang'))+'" title="'+esc(ti('lang'))+'">🌐 <span>'+esc(L()==='zh'?'中文':L().toUpperCase())+'</span></button>';
+function renderHead(){var m=HC.mount;if(!m)return;cssInst(); // 1.4.15: (?) · Sair 두 개만. 테마·언어는 더 보기 줄 [KIL 1219]
+ var h='';
+ if(headHelp())h+='<button type="button" class="dk-hb dk-hb-q" data-dk-h="help" aria-label="'+esc(ti('howto'))+'" title="'+esc(ti('howto'))+'">?</button>';
+ h+='<button type="button" class="dk-hb dk-hb-x" data-dk-h="exit">'+esc(ti('ex'))+'</button>';
  m.classList.add('dk-hd');m.innerHTML=h;
  m.querySelectorAll('[data-dk-h]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-dk-h');tr('head_btn',{btn:a});
-  if(a==='help'){var f=headHelp();if(f)f();}else if(a==='theme')toggleTheme('head');else if(a==='lang')openLang();};});}
+  if(a==='help'){var f=headHelp();if(f)f();}else if(a==='exit')askExit();};});}
+/* ── 7) 나가기 [KIL 1219] ── 묻고 → 첫 화면으로 되돌리고 → window.close(). 닫혔다고 말하지 않는다: 아직 보이면 못 닫힌 것이라 나가는 법을 그림으로 */
+function askExit(){
+ tr('exit_tap',{step:'ask',env:exEnv()});
+ sheet('<div class="dk-ex"><h3>'+esc(ti('exQ'))+'</h3><button type="button" class="dk-ex-b dk-p" data-dk-ex="y">'+esc(ti('exY'))+'</button><button type="button" class="dk-ex-b dk-ex-n" data-dk-ex="n">'+esc(ti('exN'))+'</button></div>',
+  function(b,close){b.querySelectorAll('[data-dk-ex]').forEach(function(x){x.onclick=function(){var y=x.getAttribute('data-dk-ex')==='y';tr('exit_tap',{step:y?'yes':'no',env:exEnv()});close();if(y)doExit();};});});
+}
+function exEnv(){return inPlayApp()?'play':standalone()?'app':inApp()?'inapp':'browser';}
+function doExit(){
+ var gone=false;function hid(){gone=true;}window.addEventListener('pagehide',hid);
+ setTimeout(function(){if(NAV.base&&NAV.cur!==NAV.base){navShow(NAV.base);navSync();}},150);
+ setTimeout(function(){try{window.close();}catch(e){}},700);
+ setTimeout(function(){window.removeEventListener('pagehide',hid);if(gone||window.closed||document.visibilityState!=='visible')return;exitGuide();},1500);
+}
+function exPic(k){ // 휴대폰(또는 창) 그림에 누를 곳 하나를 동그라미로
+ var S='stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"',o,x=0,y=0,f='<rect x="22" y="4" width="76" height="132" rx="12" '+S+'/>';
+ var ln='<path d="M34 58h52M34 70h40M34 82h46" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".25"/>';
+ if(k==='num'||k==='numb'){x=84;y=k==='num'?23:119;o=f+'<rect x="30" y="'+(y-7)+'" width="40" height="14" rx="7" fill="currentColor" opacity=".18"/><rect x="'+(x-7)+'" y="'+(y-7)+'" width="14" height="14" rx="3.5" '+S+'/><text x="'+x+'" y="'+(y+3.8)+'" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor">1</text>'+ln;}
+ else if(k==='saf'){x=84;y=119;o=f+'<rect x="77" y="115" width="10" height="10" rx="2" '+S+'/><path d="M81 112h8a2 2 0 0 1 2 2v7" '+S+'/><path d="M32 119h28" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".25"/>'+ln;}
+ else if(k==='dots'){x=84;y=119;o=f+'<circle cx="79" cy="119" r="1.9" fill="currentColor"/><circle cx="84" cy="119" r="1.9" fill="currentColor"/><circle cx="89" cy="119" r="1.9" fill="currentColor"/><rect x="30" y="112" width="40" height="14" rx="7" fill="currentColor" opacity=".18"/>'+ln;}
+ else if(k==='x'){x=78;y=46;o=f+'<rect x="34" y="36" width="52" height="72" rx="7" '+S+'/><path d="M74.500 42.500l7 7M81.500 42.500l-7 7" '+S+'/><path d="M42 66h36M42 77h26M42 88h32" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".25"/>';}
+ else if(k==='in'){x=35;y=23;o=f+'<path d="M31 19l8 8M39 19l-8 8" '+S+'/><path d="M52 23h34" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".25"/>'+ln;}
+ else if(k==='desk'){x=58;y=36;o='<rect x="4" y="24" width="112" height="84" rx="8" '+S+'/><path d="M4 48h112M12 48V34a5 5 0 0 1 5-5h45a5 5 0 0 1 5 5v14" '+S+'/><path d="M55 35l6 6M61 35l-6 6" '+S+'/><path d="M18 64h72M18 76h56M18 88h64" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".25"/>';y=38;}
+ else {x=60;y=119;o=f+'<circle cx="60" cy="119" r="6" '+S+'/><path d="M60 98V60M49 71l11-11 11 11" class="dk-ex-a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}
+ return '<svg class="dk-ex-pic" viewBox="0 0 120 140" aria-hidden="true">'+o+'<circle class="dk-ex-r" cx="'+x+'" cy="'+y+'" r="15" fill="none" stroke-width="4"/></svg>';}
+function exitGuide(){
+ var u=navigator.userAgent||'',e=exEnv(),app=e==='play'||e==='app',mob=isIOS()||/Android|Mobile/i.test(u),st;
+ if(app)st=[['home','exHome']];
+ else if(e==='inapp')st=[['in','exIn']];
+ else if(isIOS())st=isSafari()?[[(+((/Version\/(\d+)/.exec(u)||[])[1]||0)>=26)?'dots':'saf',null],['x','exX']]:[['numb','exNumB'],['x','exX']];
+ else if(mob)st=/SamsungBrowser/i.test(u)?[['numb','exNumB'],['x','exX']]:[['num','exNum'],['x','exX']];
+ else st=[['desk','exDesk']];
+ st.forEach(function(x){if(!x[1])x[1]=x[0]==='dots'?'exDots':'exSaf';});
+ tr('exit_tap',{step:'guide',env:e});
+ sheet('<div class="dk-ex"><h3>'+esc(ti(app?'exApp':'exTab'))+'</h3><p class="dk-ex-s">'+esc(ti(app?'exAppS':'exTabS'))+'</p><div class="dk-ex-st">'+
+  st.map(function(x,i){return '<div>'+exPic(x[0])+'<p>'+(st.length>1?'<b>'+(i+1)+'.</b> ':'')+esc(ti(x[1]))+'</p></div>';}).join('')+'</div>'+
+  (mob&&!app?'<p class="dk-ex-s">'+esc(ti('exOr'))+'</p>':'')+'<button type="button" class="dk-ex-b dk-ex-n" data-dk-close>'+esc(ti('exStay'))+'</button></div>',null,true);
+}
 /* 사용법 = 넘겨 보기(단계마다 큰 그림 + 짧은 글). 앱은 howto:{steps:[{img:'주소'|{pt:…}, t:{pt:…}, d:{pt:…}}]} — 내용은 앱마다 */
 function hwSteps(){var h=MC.howto;return (h&&h.steps)||[];}
 function openHowto(start){
@@ -790,7 +885,7 @@ function maisAct(a){
 
 /* ── 밖에서 부르는 것 ── */
 window.DuriupKit={
- version:'1.4.12',
+ version:'1.4.15',
  init:function(opt){
   for(var k in opt)if(Object.prototype.hasOwnProperty.call(opt,k))C[k]=opt[k];
   if(typeof C.stripMount==='string')C.stripMount=document.querySelector(C.stripMount);
@@ -808,6 +903,6 @@ window.DuriupKit={
  relang:function(){renderStrip();renderFbButton();renderMais();renderHead();var im=C.installMount;if(im&&im.innerHTML){im.innerHTML='';renderInstallBits();}},
  mountMais:mountMais,maisNotifyDone:maisNotifyDone,stats:stats,src:src,navTab:navTab,
  openFeedback:openFeedback,openInstall:openInstall,openApps:openApps,
- isIOS:isIOS,isStandalone:standalone,inApp:inApp,copy:copyT,openLang:openLang,howto:openHowto,mountHead:mountHead,themeSync:themeSync,inkFix:inkFix,hasApp:hasApp,inPlayApp:inPlayApp,strings:T
+ isIOS:isIOS,isStandalone:standalone,inApp:inApp,copy:copyT,openLang:openLang,howto:openHowto,exit:askExit,mountHead:mountHead,themeSync:themeSync,inkFix:inkFix,hasApp:hasApp,inPlayApp:inPlayApp,strings:T
 };
 })();

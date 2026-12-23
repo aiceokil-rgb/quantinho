@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.3.4';
+const VERSION='1.4.0';
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
@@ -216,7 +216,7 @@ function renderDas(){
   const stTxt=st==='paid'?`<span class="status ok">${t('stPaid')}</span>`:st==='sched'?`<span class="status wait">${t('schedTag')}</span>`:`<span class="status new">${st==='late'?t('stLate'):t('stToPay')}</span>`;
   const dueTxt=`<div class="note">${t('dueD',{d:due})}</div>`;
   if(r){
-    box.innerHTML=`<b>${t('dasH')}</b>${stTxt}<div class="note" style="margin:8px 0 2px">${st==='sched'?'🗓 '+t('dasSchedTxt',{d:dName(r.date),v:money(r.amt)}):'✓ '+t('dasPaidTxt',{d:dName(r.date),v:money(r.amt)})}</div>${dueTxt}<div class="acts"><button class="btn sec" id="dasUndo">${t('dasUndo')}</button></div>`;
+    box.innerHTML=`<b>${t('dasH')}</b>${stTxt}<div class="note" style="margin:8px 0 2px">${st==='sched'?'🗓 '+t('dasSchedTxt',{d:dName(r.date),v:money(r.amt)}):'✓ '+t('dasPaidTxt',{d:dName(r.date),v:money(r.amt)})}</div>${dueTxt}<div class="acts"><button class="btn sec" id="dasUndo">${t('dasUndo')}</button></div>${calBox('dasCal')}`;
     return;
   }
   const msg=st==='late'?t('dasLate',{d:due}):st==='today'?t('dasToday',{d:due}):t('dasLeft',{d:due,n:due-today.getDate()});
@@ -224,7 +224,7 @@ function renderDas(){
    <div class="two">${fld('dasamt',t('dasAmt'),`<input id="f-dasamt" inputmode="decimal" placeholder="0,00" value="${numIn(S.dasCfg.amt)}">`)}${fld('dasdue',t('dasDue'),`<input id="f-dasdue" inputmode="numeric" value="${due}">`)}</div>
    <label class="chk"><input type="checkbox" id="f-dassch"> ${t('schedBank')}</label>
    ${fld('dasdate',t('dasDate'),`<input id="f-dasdate" type="date" value="${TODAY}">`)}
-   <div class="acts"><button class="btn orange" id="dasSave">${t('dasSave')}</button></div><div class="hint">${t('dasHint')}</div>`;
+   <div class="acts"><button class="btn orange" id="dasSave">${t('dasSave')}</button></div><div class="hint">${t('dasHint')}</div>${calBox('dasCal')}`;
 }
 /* MEI: vendas por mês (12 meses) → ano dentro ou fora do limite [KIL 1214] */
 const msAuto=(y,mm)=>S.entries.filter(e=>e.scope==='m'&&e.type==='in'&&e.d.slice(0,7)===y+'-'+mm).reduce((a,e)=>a+e.amt,0);
@@ -277,17 +277,42 @@ function wireDel(box,label,fn){const b=box.querySelector('#sDel');if(!b)return;b
   c.querySelector('#dNo').onclick=()=>{c.innerHTML='';box.querySelector('#sActs').style.display='';};
   c.querySelector('#dYes').onclick=()=>{fn();commit(t('deleted'));closeSheet();};
   c.scrollIntoView({block:'end'});};}
+/* ========== 달력에 넣기 [기획부 1223]: 내기 전날 09시, 매달 반복 — 파일(.ics)은 이 기기 안에서 만든다(서버 없음) ========== */
+// 내는 날 d 의 전날을 매달 반복으로. 1일 → 앞달 마지막 날, 30일 → 29일(2월은 28일), 31일 → 마지막 날의 전날
+function calRule(d){return d===1?'BYMONTHDAY=-1':d===31?'BYMONTHDAY=-2':d===30?'BYMONTHDAY=28,29;BYSETPOS=-1':'BYMONTHDAY='+(d-1);}
+function calFirst(d,skipCur,now){ // 다음 알림 날: 이미 냈으면 이번 달은 건너뜀
+  now=now||new Date();
+  for(let k=skipCur?1:0;k<4;k++){const y=now.getFullYear(),m=now.getMonth()+k,last=new Date(y,m+1,0).getDate();
+    const x=new Date(y,m,d===1?0:d===31?last-1:Math.min(d-1,last),9,0,0);if(x>now)return x;}
+}
+function calIcs(uidv,title,d,skipCur){
+  const f=calFirst(d,skipCur),st=f.getFullYear()+pad(f.getMonth()+1)+pad(f.getDate()),x=v=>String(v).replace(/\\/g,'\\\\').replace(/([;,])/g,'\\$1').replace(/\r?\n/g,' ');
+  const enc=new TextEncoder(),fold=l=>{let o='',n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>73){o+='\r\n ';n=1;}o+=ch;n+=b;}return o;}; // 한 줄 75바이트까지(RFC 5545)
+  const now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Duriup//Quantinho//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+uidv+'@quantinho.duriup.com.br','DTSTAMP:'+now,'DTSTART:'+st+'T090000','DTEND:'+st+'T091500','RRULE:FREQ=MONTHLY;'+calRule(d),'SUMMARY:'+x(title),'DESCRIPTION:'+x(t('calDesc')),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(title),'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
+}
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function calOpen(uidv,title,d,skipCur){
+  const file=new Blob([calIcs(uidv,title,d,skipCur)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(file),a=document.createElement('a');
+  a.href=u;if(!isIOS)a.download='quantinho-lembrete.ics'; // 아이폰은 download 가 없어야 달력 창이 바로 열림 [아이폰 6s·iOS 15.8 실측 1223]
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  try{window.gtag&&gtag('event','calendar_add',{kind:uidv==='das'?'das':'bill'});}catch(x){}
+}
+const calBox=id=>`<div class="calbox"><button type="button" class="btn sec" id="${id}">📅 ${t('calBtn')}</button><div class="hint">${t('calHint')}</div><div class="calok" id="${id}Ok" role="status"></div></div>`;
+const calDone=id=>{const e=$('#'+id+'Ok');if(e){e.textContent=t(isIOS?'calOkIos':'calOk');e.classList.add('on');}};
 function billSheet(b){
-  const isNew=!b;b=b||{name:'',amt:'',day:10};
+  let isNew=!b;b=b||{name:'',amt:'',day:10};
   const r=isNew?null:payRec(b,view);
   const payBox=isNew?'':`<div class="paybox"><b>${t('payH',{m:mName(view)})}</b>`+(r?`<div class="note">${r.s&&r.s>TODAY?'🗓 '+t('schedOn',{d:fmtD(r.s)}):'✓ '+(r.d||r.s?t('paidOn',{d:fmtD(r.d||r.s)}):t('stPaid'))}</div><div class="acts"><button class="btn sec" id="payUndo">${t('dasUndo')}</button></div>`
     :`${fld('pd',t('payDate'),`<input id="f-pd" type="date" value="${TODAY}">`)}<div class="acts"><button class="btn" id="payNow">✓ ${t('payNow')}</button><button class="btn sec" id="paySched">🗓 ${t('paySched')}</button></div><div class="hint">${t('paySchedHint')}</div>`)+`</div>`;
-  openSheet(`<h3>${isNew?t('billNew'):t('billEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(b.name)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(b.amt)}">`)}${fld('day',t('dueDay'),`<input id="f-day" inputmode="numeric" value="${b.day}">`)}</div>${payBox}${sheetActs(isNew)}`,box=>{
+  openSheet(`<h3>${isNew?t('billNew'):t('billEdit')}</h3>${fld('name',t('name'),`<input id="f-name" value="${esc(b.name)}">`)}<div class="two">${fld('amt',t('value'),`<input id="f-amt" inputmode="decimal" placeholder="0,00" value="${numIn(b.amt)}">`)}${fld('day',t('dueDay'),`<input id="f-day" inputmode="numeric" value="${b.day}">`)}</div>${payBox}${calBox('billCal')}${sheetActs(isNew)}`,box=>{
     box.querySelector('#sCan').onclick=()=>closeSheet();
     wireDel(box,b.name,()=>{S.bills=S.bills.filter(x=>x.id!==b.id);});
     const keep=()=>{const name=box.querySelector('#f-name').value.trim(),amt=parseNum(box.querySelector('#f-amt').value),day=parseInt(box.querySelector('#f-day').value,10);
       if(!fieldErr(box,'name',name?'':t('errName')))return false;if(!fieldErr(box,'amt',amt>0?'':t('errVal')))return false;if(!fieldErr(box,'day',day>=1&&day<=31?'':t('errDay')))return false;
-      if(!isNew)Object.assign(S.bills.find(x=>x.id===b.id),{name,amt,day});else S.bills.push({id:uid(),name,amt,day});return true;};
+      if(!isNew)b=Object.assign(S.bills.find(x=>x.id===b.id),{name,amt,day});else{b={id:uid(),name,amt,day};S.bills.push(b);isNew=false;}return true;};
+    // 달력에 넣기: 적은 것을 먼저 저장하고(새 고정 지출도) 달력을 연다. 창은 열어 둔다 — 닫으면서 뒤로 가기가 달력 열기를 끊지 않게
+    box.querySelector('#billCal').onclick=()=>{if(!keep())return;commit();const st=billState(b,CUR);calOpen('conta-'+b.id,t('calBill',{n:b.name}),b.day,st==='paid'||st==='sched');calDone('billCal');box.querySelector('#sCan').textContent=t('close');};
     box.querySelector('#sOk').onclick=()=>{if(!keep())return;commit(t('saved'));closeSheet();};
     const pay=sched=>{const d=box.querySelector('#f-pd').value;if(!fieldErr(box,'pd',d?'':t('errDate')))return;if(!sched&&d>TODAY&&!fieldErr(box,'pd',t('errFuture')))return;if(!keep())return;
       const p=S.paid[view]=S.paid[view]||{};p[b.id]=sched?{s:d}:{d};commit(sched&&d>TODAY?t('schedOn',{d:fmtD(d)}):t('paidOn',{d:fmtD(d)}));closeSheet();};
@@ -412,6 +437,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#dasSave')){const box=$('#dasCard');const amt=parseNum(box.querySelector('#f-dasamt').value),due=parseInt(box.querySelector('#f-dasdue').value,10),date=box.querySelector('#f-dasdate').value;
     if(!fieldErr(box,'dasamt',amt>0?'':t('errVal')))return;if(!fieldErr(box,'dasdue',due>=1&&due<=31?'':t('errDay')))return;if(!fieldErr(box,'dasdate',date?'':t('errDate')))return;const sched=box.querySelector('#f-dassch').checked;if(!sched&&date>TODAY&&!fieldErr(box,'dasdate',t('errFuture')))return;
     S.dasCfg={amt,due};const id=uid();const en={id,d:date,amt,type:'out',cat:'imposto',desc:'DAS',scope:'m'};if(sched)en.sched=true;S.entries.push(en);S.das[CUR]={amt,date,entryId:id,sched};commit(t('saved'));return;}
+  if(e.target.closest('#dasCal')){const f=$('#f-dasdue');let due=+S.dasCfg.due||20;if(f){due=parseInt(f.value,10);if(!fieldErr($('#dasCard'),'dasdue',due>=1&&due<=31?'':t('errDay')))return;}calOpen('das',t('calDas'),due,!!S.das[CUR]);calDone('dasCal');return;}
   if(e.target.closest('#dasUndo')){const r=S.das[CUR];if(r){S.entries=S.entries.filter(x=>x.id!==r.entryId);delete S.das[CUR];}commit();return;}
   if(e.target.closest('#sheet'))return; // dentro da folha: cada botão tem o seu
   if(e.target.closest('#billsDone')){showPaid=!showPaid;render();return;}
@@ -427,7 +453,7 @@ document.addEventListener('input',e=>{if(!S)return;const mm=e.target.dataset&&e.
   S.meiSales=S.meiSales||{};const o=S.meiSales[msYear]=S.meiSales[msYear]||{};if(!v)delete o[mm];else if(n>=0)o[mm]=n;else return;save();renderMeiYear();});
 document.addEventListener('focusout',e=>{const el=e.target;if(el.tagName==='INPUT'&&el.inputMode==='decimal'&&el.value.trim()){const n=parseNum(el.value);if(n>=0)el.value=numIn(n);}}); // 금액 칸은 나가면 52,30 꼴로
 document.addEventListener('change',e=>{if(!S)return;if(e.target.id==='f-dassch'){const b=$('#dasCard');b.querySelector('#w-dasdate label').textContent=t(e.target.checked?'schedDate':'dasDate');b.querySelector('#dasSave').textContent=t(e.target.checked?'dasSaveSched':'dasSave');fieldErr(b,'dasdate','');}
-  if(e.target.id==='msLim'){const v=parseNum(e.target.value);if(v>0){S.meiLim=v;save();renderMeiYear();}}if(e.target.id==='f-dasdue'){const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.dasCfg.due=v;commit();}}if(e.target.id==='f-dasamt'){const v=parseNum(e.target.value);if(v>0){S.dasCfg.amt=v;save();}}});
+  if(e.target.id==='msLim'){const v=parseNum(e.target.value);if(v>0){S.meiLim=v;save();renderMeiYear();}}if(e.target.id==='f-dasdue'){const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.dasCfg.due=v;save();setTimeout(()=>{const b=$('#dasCard');if(!b.contains(document.activeElement)&&!b.querySelector('.calok.on'))render();},500);}}if(e.target.id==='f-dasamt'){const v=parseNum(e.target.value);if(v>0){S.dasCfg.amt=v;save();}}});
 /* ========== cópia de segurança (.json) — linhas "Seus dados" do Mais (kit 1.4 data:{backup,restore,wipe}) ========== */
 function backupOut(){
   if(!S)return;S.lastBackup=Date.now();
@@ -506,11 +532,14 @@ function kitStart(){
       houseFallback:[{id:'duriup-apps',kind:'site',live:true,name:'Apps Duriup',line:{pt:'Todos os apps grátis da Duriup',es:'Todas las apps gratis de Duriup',en:'All free Duriup apps',ko:'두리업 무료 앱 모음',zh:'Duriup 全部免费应用'},url:'https://duriup.com.br/apps/?utm_source=house',icon:'icons/icon-192.png'}],
       email:'contato@duriup.com.br',stripMount:'#dkStrip',fbMount:'#dkFb',storePrefix:'qt_dk_',stats:true,
       installMount:'#dkInstall',icon:'icons/icon-192.png',appStart:'source=pwa',
-      nav:{tab:curTab,overlays:[{sel:'#sheet',openClass:'on'}],showTab:id=>goTab(id,false)}});
+      nav:{home:'home',direct:true,tab:curTab,overlays:[{sel:'#sheet',openClass:'on'}],showTab:id=>goTab(id,false)}});
     DuriupKit.mountMais({mount:'#dkMais',
       shareUrl:'https://quantinho.duriup.com.br/',shareQr:'icons/qr-quantinho.svg',
       shareText:l=>((T[l]&&T[l].shareText)||T.pt.shareText)+'\nhttps://quantinho.duriup.com.br/?src=wa',
-      shareTitle:'Quantinho',notifyKey:'qt_notify',
+      shareTitle:'Quantinho',
+      // 다른 앱과 같은 두 줄 [기획부 1223]. 소개 페이지 duriup.com.br/apps/quantinho/ 가 생기면 주소만 바꾼다(지금은 404 라 앱 모음으로)
+      aboutUrl:'https://duriup.com.br/apps/?src=quantinho-mais',
+      notifyUrl:'https://formspree.io/f/xnjrkrkp',notifyKey:'qt_notify', // SorteMax 와 같은 Duriup 폼 — 메일 제목에 앱 이름이 붙음
       // kit 1.4.9: 언어 창·테마 스위치·사용법 화면은 kit 가 그림 — 앱은 바꾸는 함수와 사용법 내용만 [KIL 1213]
       lang:{set:setLang},
       theme:{get:()=>curTheme,set:applyTheme},

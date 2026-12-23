@@ -197,3 +197,7 @@ h2.rech{flex-wrap:wrap}
 .row.fresh{animation:fresh 3.5s ease-out}
 @keyframes fresh{0%,40%{background:var(--greenT);box-shadow:inset 4px 0 0 var(--green)}100%{background:transparent;box-shadow:none}}
 body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버전 띠 위로 (OrcaPix 처럼) */
+.paybox .acts{flex-wrap:wrap}.paybox .acts .btn{flex:1 1 auto;white-space:nowrap;padding:0 12px} /* 좁은 폰: 긴 글 단추는 다음 줄로 [1223 화면] */
+/* 달력에 넣기 [기획부 1223] */
+.calbox{border-top:1px solid var(--bd);margin:12px 0 10px;padding-top:12px}.calbox .btn{width:100%}
+.calok{display:none;margin-top:6px;font-size:14px;font-weight:700;color:var(--green)}.calok.on{display:block}
