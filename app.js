@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.2';
+const VERSION='1.4.3';
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
@@ -463,8 +463,8 @@ document.addEventListener('change',e=>{if(!S)return;if(e.target.id==='f-dassch')
 function backupOut(){
   if(!S)return;S.lastBackup=Date.now();
   const blob=new Blob([JSON.stringify(Object.assign({app:'quantinho',exported:new Date().toISOString()},S),null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quantinho-copia-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  commit(t('saved'));
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quantinho-copia-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  save();render();toast(t(isIOS?'bkIos':'saved'),isIOS); // 아이폰은 한 번 더 눌러야 파일이 남음 [실측 1223]
 }
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S)return;
   let j;try{j=JSON.parse(await f.text());if(!valid(j))throw 0;}catch(x){toast(t('bkErr'),true);return;}
