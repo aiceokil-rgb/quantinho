@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.1';
+const VERSION='1.4.2';
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]

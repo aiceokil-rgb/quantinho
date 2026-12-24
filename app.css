@@ -202,3 +202,6 @@ body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버
 .calbox{border-top:1px solid var(--bd);margin:12px 0 10px;padding-top:12px}.calbox .btn{width:100%}
 .calok{display:none;margin-top:6px;font-size:14px;font-weight:700;color:var(--green)}.calok.on{display:block}
 .dk-m-ntf .dk-m-fi{font-size:16px!important} /* kit 이메일 칸 1.05rem = 15.75px → 아이폰 확대 [1223] */
+/* 날짜 칸: 아이폰은 자기 모양으로 좁게 줄임 → 다른 칸과 같은 너비 [아이폰 실측 1223] */
+input[type=date]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:46px}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
