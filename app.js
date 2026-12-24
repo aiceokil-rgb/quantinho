@@ -1,7 +1,8 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.3';
+const VERSION='1.4.4';
+try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
 // 개인/MEI 는 탭으로 나눔 — 고른 탭이 곧 적는 곳 [KIL 1218]
@@ -478,7 +479,7 @@ const updSync=()=>document.body.classList.toggle('has-upd',$('#upd').classList.c
 function showUpd(){updReady=true;updClosedOn.clear();$('#upd').classList.add('on');updSync();}
 $('#updGo').onclick=function(){const b=this;b.disabled=true;b.textContent=t('updIng');LSS('quantinho_updFrom',VERSION);
   const reg=navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null);
-  reg.then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),600));};
+  reg.then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(()=>{window.scrollTo(0,0);location.reload();},600));};
 $('#updX').onclick=()=>{$('#upd').classList.remove('on');updClosedOn.add(curTab);updSync();};
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i];}return false;}; // 서버 판이 지금 판보다 새것일 때만 띠
 function updCheck(force){if(location.protocol==='file:')return;if(!force&&Date.now()-updChk<60000)return;updChk=Date.now();
