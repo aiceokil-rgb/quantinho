@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.4';
+const VERSION='1.4.5';
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -561,5 +561,9 @@ i18nStatic();netState();
 (function(){const q=(SRC||location.hash.slice(1)||'').toLowerCase();if(/parcel|calc/.test(q))curTab='inst';else if(/mei/.test(q))curTab='mei';})();
 goTab(curTab,false);
 kitStart();
+// 아이폰 홈 화면 앱(사파리와 기록이 따로): ① 옮기는 법 한 줄 ② 새로 열린 뒤 붙박이 머리줄이 안 그려져 빈 채 남음 → 잠깐 풀었다 다시 붙임 [아이폰 6s·iOS 15.8 실측 1223]
+if(isIOS&&navigator.standalone){$('#demoIos').hidden=false;
+  const redo=()=>{if(scrollY>4)return;const h=$('header');h.style.position='relative';void h.offsetHeight;requestAnimationFrame(()=>requestAnimationFrame(()=>{h.style.position='';}));};
+  [400,1500,3000].forEach(ms=>setTimeout(redo,ms));}
 try{$('#q').value=localStorage.getItem(DRAFT)||'';}catch(x){}
 DB.get('state').then(j=>{S=valid(j)?fix(j):sample();if(!valid(j))save();render();}).catch(()=>{S=sample();render();});

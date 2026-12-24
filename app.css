@@ -205,3 +205,4 @@ body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버
 /* 날짜 칸: 아이폰은 자기 모양으로 좁게 줄임 → 다른 칸과 같은 너비 [아이폰 실측 1223] */
 input[type=date]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:46px}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
+#demoIos{margin-top:4px;color:var(--t2);font-size:13px}#demoIos:not([hidden]){display:block}
