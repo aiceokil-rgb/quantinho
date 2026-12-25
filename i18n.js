@@ -2,7 +2,7 @@ const T={
 pt:{appName:'Quantinho',tagline:'quanto sobra no mês',demoNote:'Exemplo com números inventados. Olhe à vontade.',demoClear:'Começar o meu',
 leftLbl:'Sobra este mês',perDay:'Dá para gastar {v} por dia até o fim do mês ({d} dias)',perDayPast:'Mês encerrado',perDayNeg:'Passou {v} do que entrou. Segure os gastos.',perDayFut:'Mês futuro: só contas e parcelas',
 kIn:'Recebido',kOut:'Gasto',kBills:'Contas fixas',kInst:'Parcelas',addShort:'Anotar',here:'Escreva aqui ↓',
-ph1:'Ex.: +salário 3200',ph2:'Ex.: mercado 52,30',phM:'Ex.: +venda bolo 120',phFut:'Ex.: tv 1800 em 6x',
+ph1:'+salário 3200',ph2:'uber 18,50',phM:'+venda 120',phFut:'tv 900 em 6x',
 qHint:'Escreva do seu jeito: "mercado 52,30" · "+salário 3200" · "geladeira 2400 em 10x" · "celular 3x de 400". O "+" é dinheiro que entrou.',
 qErr:'Não achei o valor. Escreva um número, ex.: uber 18,50',billsH:'Contas fixas do mês',billsSub:'Toque no quadrado quando pagar. Para mudar, toque em Editar.',entriesH:'Lançamentos',entriesSub:'Toque numa linha para editar ou excluir.',addBill:'+ Conta fixa',noEntries:'Nada lançado neste mês ainda.',noBills:'Nenhuma conta fixa. Ex.: aluguel, luz, internet.',
 day:'dia {d}',edit:'Editar',payBox:'pagar',paidBox:'paga',stToPay:'A PAGAR',stLate:'ATRASADA',stPaid:'PAGA',stWait:'PRÓX. MÊS',
