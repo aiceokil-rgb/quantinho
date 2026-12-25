@@ -1,7 +1,7 @@
 /* Quantinho — service worker: funciona sem internet.
  * Ao publicar mudança, aumente VERSION (senão quem instalou não recebe a versão nova). */
-var VERSION = 'quantinho-v1.4.10-1';
-var SHELL = ['./', 'index.html', 'app.css?v=1.4.10', 'i18n.js?v=1.4.10', 'db.js?v=1.1.5', 'scan.js?v=1.1.5', 'app.js?v=1.4.10', 'kit/duriup-kit.js?v=1416',
+var VERSION = 'quantinho-v1.4.11-1';
+var SHELL = ['./', 'index.html', 'app.css?v=1.4.10', 'i18n.js?v=1.4.10', 'db.js?v=1.1.5', 'scan.js?v=1.1.5', 'app.js?v=1.4.11', 'kit/duriup-kit.js?v=1416',
   'manifest.json', 'icons/icon-192.png', 'icons/favicon-48.png', 'icons/qr-quantinho.svg', 'privacidade/'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

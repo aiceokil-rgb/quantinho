@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.10';
+const VERSION='1.4.11';
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -75,10 +75,10 @@ function parseQuick(raw){
   let s=' '+raw.trim()+' ';if(!raw.trim())return null;
   let isIn=/^\s*\+/.test(s);s=s.replace(/^\s*\+\s*/,' ');
   let n=0,per=0,m;
-  m=s.match(new RegExp('(?:^|\\s|em\\s*|en\\s*|in\\s*|분)(\\d{1,2})\\s*'+UNIT+'\\s*(?:de|of|×|\\*)\\s*(?:r\\$\\s*)?'+NUM,'i'));
+  m=s.match(new RegExp('(?:^|\\s|em\\s*|en\\s*|in\\s*|[분分]\\s*)(\\d{1,2})\\s*'+UNIT+'\\s*(?:de|of|×|\\*)\\s*(?:r\\$\\s*)?'+NUM,'i'));
   if(m){n=+m[1];per=parseNum(m[2]);s=s.replace(m[0],' ');}
   else{
-    m=s.match(new RegExp('(?:^|\\s|분)(?:em\\s*|en\\s*|in\\s*)?(\\d{1,2})\\s*'+UNIT+'(?![a-zà-ú0-9])','i'));
+    m=s.match(new RegExp('(?:^|\\s|[분分]\\s*)(?:em\\s*|en\\s*|in\\s*)?(\\d{1,2})\\s*'+UNIT+'(?![a-zà-ú0-9])','i'));
     if(m){n=+m[1];s=s.replace(m[0],' ');}
     else{
       m=s.match(/(?:parcelad[oa]s?\s*(?:em\s*)?|dividid[oa]\s*em\s*|할부\s*|分期\s*)(\d{1,2})(?![\d.,])/i);
