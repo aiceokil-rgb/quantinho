@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.6';
+const VERSION='1.4.7';
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -109,6 +109,9 @@ function parseQuick(raw){
 }
 /* ========== cálculos ========== */
 const inScope=(e,sc=scope)=>!S.mei||(e.scope||'p')===sc;
+// 6달 막대: 금액 글이 막대보다 넓으면 여섯 개를 같은 크기로 줄임(금액은 자르거나 반올림하지 않음) [기획부 1225]
+function fitBars(){const c=$('#instBars');if(!c||!c.clientWidth)return;c.style.setProperty('--bf','11px');let k=1;c.querySelectorAll('em,small').forEach(x=>{const w=x.getBoundingClientRect().width,b=x.parentNode.clientWidth;if(w>b)k=Math.min(k,b/w);});if(k<1)c.style.setProperty('--bf',Math.max(6,Math.floor(110*k)/10)+'px');}
+if(window.ResizeObserver)new ResizeObserver(()=>fitBars()).observe($('#instBars'));
 function instAmt(m){let v=0;S.inst.forEach(i=>{const k=diffM(i.start,m);if(k>=0&&k<i.n)v+=i.total/i.n;});return v;}
 function monthCalc(m,sc=scope){
   const es=S.entries.filter(e=>e.d.slice(0,7)===m&&inScope(e,sc));
@@ -192,7 +195,7 @@ function render(){
   $('#entries').innerHTML=shown.length?shown.map(x=>x.html).join(''):`<div class="empty">${t(items.length?'noMatch':'noEntries')}</div>`;
   // parcelas
   const ms=[0,1,2,3,4,5].map(x=>addM(CUR,x));const vals=ms.map(instAmt);const mx=Math.max(1,...vals);const avg=avgIncome();
-  $('#instBars').innerHTML=ms.map((m,i)=>{const r=avg?vals[i]/avg:0;return `<div class="bar"><em>${vals[i]?money(vals[i]).replace(/^R\$\s*/,''):''}</em><i class="${r>.3?'vhi':r>.15?'hi':''}" style="height:${Math.round(vals[i]/mx*100)}%"></i><small>${mName(m,true)}</small></div>`;}).join('');
+  $('#instBars').innerHTML=ms.map((m,i)=>{const r=avg?vals[i]/avg:0;return `<div class="bar"><em>${vals[i]?money(vals[i]).replace(/^R\$\s*/,''):''}</em><i class="${r>.3?'vhi':r>.15?'hi':''}" style="height:${Math.round(vals[i]/mx*100)}%"></i><small>${mName(m,true)}</small></div>`;}).join('');fitBars();
   const nm=addM(CUR,1);
   $('#instNote').textContent=avg?t('instNote',{m:mName(nm,true),v:money(vals[1]),p:pct(vals[1]/avg)}):t('instNoteNo');
   $('#instList').innerHTML=S.inst.length?S.inst.map(i=>{const k2=Math.min(i.n,Math.max(0,diffM(i.start,CUR)+1));const leftV=i.total/i.n*(i.n-k2);return `<div class="row" data-inst="${i.id}">${dot(i.cat)}<div class="txt"><b>${esc(i.desc)}</b><span>${t('of',{k:k2,n:i.n})} · ${t('left2',{v:money(leftV)})} · ${t('ends',{m:mName(addM(i.start,i.n-1),true)})}</span></div><div class="amt">${money(i.total/i.n)}</div><button class="edit" data-inst="${i.id}">✎ ${t('edit')}</button></div>`;}).join(''):`<div class="empty">${t('noInst')}</div>`;
@@ -431,6 +434,7 @@ function goTab(name,fromUser){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+name));
   $('#scrTitle').textContent=t(TITLE[name]);
+  if(name==='inst')fitBars();
   window.scrollTo(0,0);
   if(fromUser&&window.DuriupKit&&DuriupKit.navTab)DuriupKit.navTab(name);
   if(updReady&&!updClosedOn.has(name)){$('#upd').classList.add('on');updSync();} // fechou? aparece de novo na próxima tela (앱-원칙 3)

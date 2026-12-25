@@ -206,3 +206,6 @@ body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버
 input[type=date]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:46px}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 #demoIos{margin-top:4px;color:var(--t2);font-size:13px}#demoIos:not([hidden]){display:block}
+/* 글자 크게(아이폰 '가가' 125~250% = 화면 폭이 331px 이하로 좁아짐) [기획부 1225] */
+.bars{--bf:11px}.bar{min-width:0}.bar em,.bar small{font-size:var(--bf);white-space:nowrap} /* 금액이 막대보다 넓으면 app.js fitBars 가 글자를 줄임 */
+@media (max-width:340px){.bars{gap:3px;padding-left:0;padding-right:0}.quick{flex-wrap:wrap}.quick input{flex:1 0 100%}.quick #qGo{flex:1}.stab{min-width:0;padding:10px 8px}.row{gap:6px;padding:10px 8px}.mini{padding:8px 6px}}
