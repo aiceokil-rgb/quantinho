@@ -209,5 +209,5 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 /* 글자 크게(아이폰 '가가' 125~250% = 화면 폭이 331px 이하로 좁아짐) [기획부 1225] */
 .bars{--bf:11px}.bar{min-width:0}.bar em,.bar small{font-size:var(--bf);white-space:nowrap} /* 금액이 막대보다 넓으면 app.js fitBars 가 글자를 줄임 */
 @media (max-width:340px){.bars{gap:3px;padding-left:0;padding-right:0}.quick{flex-wrap:wrap}.quick input{flex:1 0 100%}.quick #qGo{flex:1}.stab{min-width:0;padding:10px 8px}.row{gap:6px;padding:10px 8px}.mini{padding:8px 6px}}
-/* 좁은 화면(글자 150%)에서 기록 목록: 이름은 윗줄, 금액·수정은 아랫줄 [KIL 1225] */
-@media (max-width:340px){#entries .row{flex-wrap:wrap}#entries .txt{flex:1 0 calc(100% - 40px)}#entries .txt b{white-space:normal;overflow-wrap:anywhere}#entries .amt{margin-left:auto}}
+/* 좁은 화면(글자 150%)에서 기록·할부 목록: 이름은 윗줄, 금액·수정은 아랫줄 [KIL 1225] */
+@media (max-width:340px){.list.nmtop .row{flex-wrap:wrap}.list.nmtop .txt{flex:1 0 calc(100% - 40px)}.list.nmtop .txt b{white-space:normal;overflow-wrap:anywhere}.list.nmtop .amt{margin-left:auto}}
