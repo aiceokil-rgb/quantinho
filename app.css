@@ -211,3 +211,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media (max-width:340px){.bars{gap:3px;padding-left:0;padding-right:0}.quick{flex-wrap:wrap}.quick input{flex:1 0 100%}.quick #qGo{flex:1}.stab{min-width:0;padding:10px 8px}.row{gap:6px;padding:10px 8px}.mini{padding:8px 6px}}
 /* 좁은 화면(글자 150%)에서 기록·할부 목록: 이름은 윗줄, 금액·수정은 아랫줄 [KIL 1225] */
 @media (max-width:340px){.list.nmtop .row{flex-wrap:wrap}.list.nmtop .txt{flex:1 0 calc(100% - 40px)}.list.nmtop .txt b{white-space:normal;overflow-wrap:anywhere}.list.nmtop .amt{margin-left:auto}}
+/* 빈 상태(처음 온 사람): 한 줄 + 적는 칸 + 예시 보기만 [KIL 1225] */
+.start,.startmore{display:none}
+.vazio .start{display:block;font-size:16px;font-weight:700;line-height:1.45;margin:0 2px 8px}
+.vazio .startmore{display:block;margin-top:10px}.startmore .btn{width:100%}
+.vazio #hero,.vazio #qHint,.vazio #qCamHint,.vazio .recopt,.vazio .rech+.sub,.vazio #billsSec .sub{display:none}

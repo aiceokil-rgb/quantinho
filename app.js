@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.11';
+const VERSION='1.4.12';
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -17,9 +17,10 @@ function diffM(a,b){const [ya,ma]=a.split('-').map(Number),[yb,mb]=b.split('-').
 function dim(m){const [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate();}
 const uid=()=>Math.random().toString(36).slice(2,9);
 /* exemplo: números inventados (지어낸 숫자만) */
-function sample(){
+function sample(day){ // day = 예시를 만든 날(옛 예시 상태를 알아볼 때만 넘김)
+  const CUR=(day||TODAY).slice(0,7),dN=+(day||TODAY).slice(8);
   const m0=CUR,m1=addM(CUR,-1),m2=addM(CUR,-2),m3=addM(CUR,-3);
-  const dd=Math.max(1,Math.min(today.getDate(),dim(CUR)));
+  const dd=Math.max(1,Math.min(dN,dim(CUR)));
   const d=(m,x)=>m+'-'+pad(Math.min(x,dim(m)));
   const E=(m,x,amt,type,cat,desc,sc)=>({id:uid(),d:d(m,x),amt,type,cat,desc,scope:sc||'p'});
   const e=[];
@@ -39,14 +40,41 @@ function sample(){
     paid:{},
     inst:[{id:uid(),desc:'Geladeira',total:2400,n:10,start:addM(CUR,-3),cat:'compras'},{id:uid(),desc:'TV 50"',total:1800,n:6,start:addM(CUR,-1),cat:'compras'},{id:uid(),desc:'Curso online',total:600,n:3,start:CUR,cat:'outros'}],
     dasCfg:{amt:80,due:20},das:{},lastBackup:null};
-  const p=s.paid[CUR]={};s.bills.forEach(b=>{if(b.day<today.getDate())p[b.id]=true;});
+  const p=s.paid[CUR]={};s.bills.forEach(b=>{if(b.day<dN)p[b.id]=true;});
   return s;
 }
 function blank(){return {v:2,sample:false,mei:false,guideOff:false,entries:[],cats:[],bills:[],paid:{},inst:[],dasCfg:{amt:'',due:20},das:{},lastBackup:null};}
 function valid(j){return j&&j.v===2&&Array.isArray(j.entries)&&Array.isArray(j.bills)&&Array.isArray(j.inst)&&typeof j.paid==='object';}
 function fix(j){j.cats=j.cats||[];j.das=j.das||{};j.dasCfg=j.dasCfg||{amt:'',due:20};j.paid=j.paid||{};return j;}
+/* 예시는 "예시 보기"를 누른 사람에게만, 메모리에만 — 저장하지 않으므로 내 기록과 섞이지 않는다 [KIL 1225] */
+let demo=false,own=null;
+function isEmpty(s){return !s.entries.length&&!s.bills.length&&!s.inst.length&&!s.cats.length&&!Object.keys(s.das).length&&!Object.values(s.meiSales||{}).some(o=>Object.keys(o).length)&&!s.meiLim&&!s.dasCfg.amt;}
+function enterDemo(){if(demo||!isEmpty(S))return;own=S;demo=true;S=sample();scope='p';view=CUR;lastNew=null;render();window.scrollTo(0,0);}
+function leaveDemo(){if(!demo)return;demo=false;S=own;own=null;scope='p';lastNew=null;render();}
+/* 옛 판(1.4.11 까지)은 처음부터 예시를 저장해 두었다. 손대지 않은 예시만 비우고, 하나라도 적거나 고쳤으면 그대로 둔다 */
+const eKey=e=>JSON.stringify([e.d,e.amt,e.type,e.cat,e.desc,e.scope,!!e.sched,e.due||'']),bKey=b=>JSON.stringify([b.name,b.amt,b.day]),iKey=i=>JSON.stringify([i.desc,i.total,i.n,i.start,i.cat]);
+function paidOf(s,b){return JSON.stringify(Object.keys(s.paid).sort().filter(m=>s.paid[m][b.id]).map(m=>[m,s.paid[m][b.id]]));}
+function sampleDays(){const r=[];for(let k=1;k>=-12;k--){const m=addM(CUR,k);for(let d=dim(m);d>=1;d--)r.push(m+'-'+pad(d));}return r;}
+function sampleSig(s){return JSON.stringify([s.entries.map(eKey),s.bills.map(b=>bKey(b)+paidOf(s,b)),s.inst.map(iKey),[+s.dasCfg.amt,+s.dasCfg.due]]);}
+function untouchedSample(s){
+  if(!s.sample||s.cats.length||Object.keys(s.das).length||s.meiLim||Object.values(s.meiSales||{}).some(o=>Object.keys(o).length))return false;
+  const g=sampleSig(s);return sampleDays().some(d=>sampleSig(sample(d))===g);
+}
+/* 예시와 섞인 옛 자료: 처음 넣어 준 줄과 똑같은 것만 빼고(차례도 같아야 함), 적거나 고치거나 낸 표시를 한 것은 남긴다 */
+function stripSample(s){
+  const cut=(L,X,key)=>{let k=0;const out=[];L.forEach(x=>{let j=k;while(j<X.length&&key(X[j])!==key(x))j++;if(j<X.length)k=j+1;else out.push(x);});return out;};
+  let best=null;
+  sampleDays().forEach(d=>{const x=sample(d),pk=new Map(x.bills.map(b=>[bKey(b),paidOf(x,b)]));
+    const r={entries:cut(s.entries,x.entries,eKey),inst:cut(s.inst,x.inst,iKey),bills:s.bills.filter(b=>pk.get(bKey(b))!==paidOf(s,b))};
+    r.n=r.entries.length+r.inst.length+r.bills.length;if(!best||r.n<best.n)best=r;});
+  const o=Object.assign({},s,{sample:false,entries:best.entries,inst:best.inst,bills:best.bills,paid:{}});
+  Object.keys(s.paid).forEach(m=>{const q={};o.bills.forEach(b=>{if(s.paid[m][b.id])q[b.id]=s.paid[m][b.id];});if(Object.keys(q).length)o.paid[m]=q;});
+  if(+s.dasCfg.amt===80&&+s.dasCfg.due===20)o.dasCfg={amt:'',due:20};
+  o.mei=!!s.mei&&(o.entries.some(e=>e.scope==='m')||!isEmpty(Object.assign({},o,{entries:[],bills:[],inst:[],cats:[]})));
+  return o;
+}
 let saveFailShown=false;
-function save(){return DB.put('state',S).catch(()=>{if(!saveFailShown){saveFailShown=true;toast(t('saveErr'),true);}});}
+function save(){if(demo)return Promise.resolve();return DB.put('state',S).catch(()=>{if(!saveFailShown){saveFailShown=true;toast(t('saveErr'),true);}});}
 lang=(()=>{try{return localStorage.getItem('quantinho_lang');}catch(e){return null;}})()||(/^(es|en|ko|zh)/.exec((navigator.language||'').slice(0,2))||['pt'])[0];
 if(!T[lang])lang='pt';
 view=CUR;
@@ -135,6 +163,9 @@ function dot(cat){return `<span class="dot" style="background:${catColor(cat)}">
 function render(){
   if(!S)return;
   $('#demo').style.display=S.sample?'flex':'none';
+  $('#demoTxt').textContent=t(demo?'demoNote':'demoMix');$('#demoClear').textContent=t(demo?'demoClear':'demoStrip');
+  // 처음 온 사람(아무것도 없음): 무엇부터 적을지 한 줄 + 적는 칸 + 예시 보기 [KIL 1225]
+  const empty=!demo&&isEmpty(S);document.body.classList.toggle('vazio',empty);
   // 개인 / MEI 탭: 탭마다 이번 달 남는 돈을 작게 — 두 쪽을 한눈에 [KIL 1218]
   const isM=S.mei&&scope==='m';
   $('#scopeTabs').style.display=S.mei?'flex':'none';
@@ -143,12 +174,12 @@ function render(){
   $('#qWho').style.display=S.mei?'block':'none';$('#qWho').textContent=(isM?'💼 ':'👤 ')+t(isM?'writeM':'writeP');
   // primeiros passos (não aparece no exemplo): um próximo passo + barra
   const g=$('#guide'),st=guideSteps(),k=st.filter(Boolean).length,nowI=st.indexOf(false);
-  const showGuide=!S.sample&&!S.guideOff&&view===CUR&&nowI>=0;
+  const showGuide=!empty&&!S.sample&&!S.guideOff&&view===CUR&&nowI>=0;
   g.style.display=showGuide?'block':'none';
   if(showGuide){
     g.innerHTML=`<b>${t('gTitle',{k})}</b><div class="prog"><i style="width:${k/3*100}%"></i></div><ul class="steps">${['g1','g2','g3'].map((s,i)=>`<li class="${st[i]?'ok':i===nowI?'now':''}"><b>${st[i]?'✓':i+1}</b><span>${t(s)}</span></li>`).join('')}</ul><div class="acts"><button class="btn orange" id="gGo">${t('gGo'+(nowI+1))}</button><button class="linkbtn" id="gSkip">${t('gSkip')}</button></div>`;
   }
-  const pulse=(showGuide&&nowI===0)||(!S.sample&&view===CUR&&!S.entries.some(e=>e.d.slice(0,7)===CUR));
+  const pulse=empty||(showGuide&&nowI===0)||(!S.sample&&view===CUR&&!S.entries.some(e=>e.d.slice(0,7)===CUR));
   $('#here').classList.toggle('on',pulse);$('#quickBox').classList.toggle('pulse',pulse);
   const ph=view>CUR?'phFut':isM?'phM':!S.entries.some(e=>e.type==='in'&&e.d.slice(0,7)===view)?'ph1':'ph2';
   $('#q').placeholder=t(ph);$('#qHint').textContent=t('qHint');$('#qCamHint').textContent=t('qCamHint');$('#qCam').setAttribute('aria-label',t('qCam'));
@@ -367,11 +398,13 @@ function quickAdd(){
   if(!r)return;
   if(r.err){err.textContent=t('qErr');err.classList.add('on');inp.focus();return;}
   err.classList.remove('on');
+  const wasDemo=demo;leaveDemo(); // 예시를 보다가 적으면 예시를 닫고 내 기록에
   const sc=S.mei?scope:'p';
   if(r.n){const nid=uid();lastNew=nid;S.inst.push({id:nid,desc:r.desc,total:r.amt,n:r.n,start:view,cat:r.cat});commit(t('addedInst',{d:r.desc,n:r.n,v:money(r.amt/r.n),t:money(r.amt)}));}
   else{const d=view===CUR?TODAY:view+'-01';
     const nid=uid();lastNew=nid;S.entries.push({id:nid,d,amt:r.amt,type:r.isIn?'in':'out',cat:r.cat,desc:r.desc,scope:sc});
     commit(r.cat==='outros'?t('addedOther'):t('added',{d:r.desc,v:(r.isIn?'+':'−')+money(r.amt)}));}
+  if(wasDemo)toast(t('demoLeft'),true);
   inp.value='';try{localStorage.removeItem(DRAFT);}catch(x){}
   setTimeout(()=>{lastNew=null;document.querySelectorAll('#entries .fresh').forEach(r=>r.classList.remove('fresh'));},4000);
 }
@@ -391,6 +424,7 @@ function tryCode(){
 const fmtD=d=>new Date(d+'T12:00').toLocaleDateString(LOCALE[lang],{day:'2-digit',month:'2-digit',year:'numeric'});
 function billName(r){if(r.kind==='pix')return r.name||'Pix';if(r.kind==='conv')return t(r.seg);return r.bank?t('boletoOf',{b:r.bank}):'Boleto';}
 function readSheet(r){
+  leaveDemo();
   QScan.stop();
   const name=billName(r),cat=r.kind==='pix'?guessCat(r.name,false):r.cat;
   const info=[r.due?t('billDue',{d:fmtD(r.due)}):'',r.amt?'':t('billNoAmt')].filter(Boolean);
@@ -427,7 +461,16 @@ $('#mNext').onclick=()=>{view=addM(view,1);render();};
 $('#addBill').onclick=()=>billSheet();
 $('#addInst').onclick=()=>instSheet();
 function setLang(l){lang=l;try{localStorage.setItem('quantinho_lang',lang);}catch(x){}i18nStatic();render();if(window.DuriupKit&&DuriupKit.relang)DuriupKit.relang();}
-$('#demoClear').onclick=async()=>{if(await ask(t('confirmClear'),t('clearYes'),true)){S=blank();scope='p';commit();}};
+$('#demoClear').onclick=async()=>{if(demo){leaveDemo();window.scrollTo(0,0);return;}
+  if(await ask(t('confirmMix'),t('clearYes'),true)){S=stripSample(S);scope='p';commit();}};
+$('#demoSee').onclick=()=>{if(S)enterDemo();};
+/* 예시를 보는 동안 고치기·넣기·지우기는 막고 "내 것 시작하기"를 묻는다 — 예시에 적은 것이 사라지는 일이 없게 */
+document.addEventListener('click',async e=>{
+  if(!demo)return;const el=e.target.closest('[data-bill],[data-entry],[data-inst],#addBill,#addInst,#qCam,#dasCard input,#dasCard button,#msGrid input,#msLim,#meiTog');if(!el)return;
+  e.preventDefault();e.stopPropagation();if(document.activeElement)document.activeElement.blur();
+  if(!(await ask(t('demoAsk'),t('demoClear'))))return;
+  leaveDemo();if(el.id==='addBill')billSheet();else if(el.id==='addInst')instSheet();else if(el.id==='qCam')camSheet();else if(el.id==='meiTog'){S.mei=true;commit();}else window.scrollTo(0,0);
+},true);
 $('#meiTog').onclick=()=>{S.mei=!S.mei;if(!S.mei)scope='p';commit();};
 function goTab(name,fromUser){
   curTab=name;
@@ -466,7 +509,7 @@ document.addEventListener('change',e=>{if(!S)return;if(e.target.id==='f-dassch')
   if(e.target.id==='msLim'){const v=parseNum(e.target.value);if(v>0){S.meiLim=v;save();renderMeiYear();}}if(e.target.id==='f-dasdue'){const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.dasCfg.due=v;save();setTimeout(()=>{const b=$('#dasCard');if(!b.contains(document.activeElement)&&!b.querySelector('.calok.on'))render();},500);}}if(e.target.id==='f-dasamt'){const v=parseNum(e.target.value);if(v>0){S.dasCfg.amt=v;save();}}});
 /* ========== cópia de segurança (.json) — linhas "Seus dados" do Mais (kit 1.4 data:{backup,restore,wipe}) ========== */
 function backupOut(){
-  if(!S)return;S.lastBackup=Date.now();
+  if(!S)return;leaveDemo();S.lastBackup=Date.now();
   const blob=new Blob([JSON.stringify(Object.assign({app:'quantinho',exported:new Date().toISOString()},S),null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quantinho-copia-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   save();render();toast(t(isIOS?'bkIos':'saved'),isIOS); // 아이폰은 한 번 더 눌러야 파일이 남음 [실측 1223]
@@ -474,8 +517,8 @@ function backupOut(){
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S)return;
   let j;try{j=JSON.parse(await f.text());if(!valid(j))throw 0;}catch(x){toast(t('bkErr'),true);return;}
   if(!(await ask(t('bkAsk',{n:j.entries.length,b:j.bills.length,i:j.inst.length}),t('bkReplace'),true)))return;
-  delete j.app;delete j.exported;S=fix(j);S.sample=false;scope='p';view=CUR;commit(t('bkOk'));};
-async function wipeAll(){if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){S=blank();scope='p';view=CUR;commit(t('wiped'));}}
+  delete j.app;delete j.exported;demo=false;own=null;S=fix(j);S.sample=false;scope='p';view=CUR;commit(t('bkOk'));};
+async function wipeAll(){leaveDemo();if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){S=blank();scope='p';view=CUR;commit(t('wiped'));}}
 /* ========== nova versão (service worker) — faixa grande embaixo (앱-원칙 3) ========== */
 // 다른 앱(OrcaPix)과 같은 띠: "새 버전이 나왔어요 / 눌러서 바로 바꾸세요" + [지금 업데이트] + × [KIL 1218]
 let updReady=false;const updClosedOn=new Set();let updChk=0;
@@ -570,4 +613,5 @@ if(isIOS&&navigator.standalone){$('#demoIos').hidden=false;
 const redo=()=>{const a=document.activeElement;if(scrollY>4||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))return;scrollTo(0,2);setTimeout(()=>{if(scrollY<=4)scrollTo(0,0);},60);};
   [400,1500,3000].forEach(ms=>setTimeout(redo,ms));}
 try{$('#q').value=localStorage.getItem(DRAFT)||'';}catch(x){}
-DB.get('state').then(j=>{S=valid(j)?fix(j):sample();if(!valid(j))save();render();}).catch(()=>{S=sample();render();});
+// 처음 온 사람은 빈 상태(적기 전에는 저장도 안 함) [KIL 1225]
+DB.get('state').then(j=>{S=valid(j)?fix(j):blank();if(untouchedSample(S)){S=blank();save();}else if(S.sample&&isEmpty(S))S.sample=false;render();}).catch(()=>{S=blank();render();});
