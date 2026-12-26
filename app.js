@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.12';
+const VERSION='1.4.13';
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -585,7 +585,8 @@ function kitStart(){
       houseFallback:[{id:'duriup-apps',kind:'site',live:true,name:'Apps Duriup',line:{pt:'Todos os apps grátis da Duriup',es:'Todas las apps gratis de Duriup',en:'All free Duriup apps',ko:'두리업 무료 앱 모음',zh:'Duriup 全部免费应用'},url:'https://duriup.com.br/apps/?utm_source=house',icon:'icons/icon-192.png'}],
       email:'contato@duriup.com.br',stripMount:'#dkStrip',fbMount:'#dkFb',storePrefix:'qt_dk_',stats:true,
       installMount:'#dkInstall',icon:'icons/icon-192.png',appStart:'source=pwa',
-      nav:{home:'home',direct:true,tab:curTab,overlays:[{sel:'#sheet',openClass:'on'}],showTab:id=>goTab(id,false)}});
+      nav:{home:'home',direct:true,arrows:'head',arrowsHead:'header', /* ‹ › = 제목 줄 왼쪽 — 떠 있으면 작은 화면에서 적는 칸·달 단추를 가림 [1226] */
+        tab:curTab,overlays:[{sel:'#sheet',openClass:'on'}],showTab:id=>goTab(id,false)}});
     DuriupKit.mountMais({mount:'#dkMais',
       shareUrl:'https://quantinho.duriup.com.br/',shareQr:'icons/qr-quantinho.svg',
       shareText:l=>((T[l]&&T[l].shareText)||T.pt.shareText)+'\nhttps://quantinho.duriup.com.br/?src=wa',

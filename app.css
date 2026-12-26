@@ -21,6 +21,9 @@ button{white-space:nowrap}
 header{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'brand kit' 'title title';align-items:center;column-gap:8px;row-gap:4px;padding:12px 0 8px;position:sticky;top:0;background:var(--bg);z-index:10}
 .logo{width:30px;height:30px;border-radius:9px;flex:none;background:var(--green);color:var(--onAccent);display:grid;place-items:center;font-weight:800}
 header h1{grid-area:title;font-size:21px;margin:0;text-align:center;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #dk-nv{grid-area:title;justify-self:start;z-index:1;margin:-8px 0 -8px -8px}
+header h1{padding:0 62px} /* 제목이 ‹ › 밑으로 들어가지 않게 [1226] */
+@media(max-width:270px){header h1{font-size:16px;padding:0 58px}}
 .brand{grid-area:brand;display:flex;align-items:center;gap:7px;flex:none;font-size:15px;color:var(--t2);font-weight:700}
 .brand span{white-space:nowrap}
 #dkHead{grid-area:kit;justify-self:end;min-width:0} /* 머리줄 1줄 = 앱 이름 + kit 단추, 2줄 = 화면 제목 — 360px 에서도 이름이 다 보이게 [1213] */
