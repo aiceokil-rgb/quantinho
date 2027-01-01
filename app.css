@@ -17,13 +17,10 @@
 html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:contain;word-break:keep-all;overflow-wrap:break-word}
 button,input,select{font:inherit;color:inherit}input,select,textarea{font-size:16px}
 button{white-space:nowrap}
-.wrap{max-width:480px;margin:0 auto;min-height:100vh;padding:0 14px 100px}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;padding:0 14px calc(var(--dk-bottom,56px) + 60px)} /* +60 = 떠 있는 ‹ › 위로 마지막 줄이 올라오게 [kit 1.5] */
 header{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'brand kit' 'title title';align-items:center;column-gap:8px;row-gap:4px;padding:12px 0 8px;position:sticky;top:0;background:var(--bg);z-index:10}
 .logo{width:30px;height:30px;border-radius:9px;flex:none;background:var(--green);color:var(--onAccent);display:grid;place-items:center;font-weight:800}
 header h1{grid-area:title;font-size:21px;margin:0;text-align:center;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header #dk-nv{grid-area:title;justify-self:start;z-index:1;margin:-8px 0 -8px -8px}
-header h1{padding:0 62px} /* 제목이 ‹ › 밑으로 들어가지 않게 [1226] */
-@media(max-width:270px){header h1{font-size:16px;padding:0 58px}}
 .brand{grid-area:brand;display:flex;align-items:center;gap:7px;flex:none;font-size:15px;color:var(--t2);font-weight:700}
 .brand span{white-space:nowrap}
 #dkHead{grid-area:kit;justify-self:end;min-width:0} /* 머리줄 1줄 = 앱 이름 + kit 단추, 2줄 = 화면 제목 — 360px 에서도 이름이 다 보이게 [1213] */
@@ -111,10 +108,9 @@ h2{font-size:15px;margin:18px 2px 4px;display:flex;align-items:center;justify-co
 .linkbtn{background:none;border:0;color:var(--t3);font-size:13px;text-decoration:underline;cursor:pointer;padding:8px}
 .status{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:2px}
 .status.new{background:var(--new);color:var(--onNew)}.status.ok{background:var(--green);color:var(--onAccent)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);display:flex;justify-content:center;z-index:20} /* 높이·그림·글자 크기 = kit(.dk-tabs) */
 nav .in2{display:flex;max-width:480px;width:100%}
-nav button{flex:1;border:0;background:none;padding:8px 0 10px;min-height:58px;font-size:12px;color:var(--t3);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-nav button svg{width:22px;height:22px}
+nav button{flex:1;border:0;background:none;color:var(--t3);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 nav button.on{color:var(--green);font-weight:700}
 nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--green)}
 nav button .bdg{position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--new);color:var(--onNew);font-size:11px;font-weight:800;display:none;place-items:center;padding:0 4px}
@@ -132,9 +128,8 @@ nav button .bdg.on{display:grid}
 .fld .err{margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts{display:flex;gap:8px;margin-top:6px}.acts .btn{flex:1}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--t1);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;white-space:normal}
+.toast{position:fixed;left:50%;bottom:calc(var(--dk-bottom,56px) + 10px);transform:translateX(-50%);background:var(--t1);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;white-space:normal}
 .toast.on{opacity:1}
-#dkStrip{margin-top:16px}
 /* ===== 정식판 v1 ===== */
 .logo img{width:100%;height:100%;border-radius:9px;display:block}
 .logo{background:none}
@@ -142,12 +137,6 @@ nav button .bdg.on{display:grid}
 .sheet .q{font-size:16px;font-weight:600;margin:4px 0 14px;line-height:1.5}
 .sheet .confirm{background:var(--redT);border-radius:12px;padding:12px;margin-top:10px}
 .sheet .confirm p{margin:0 0 10px;font-weight:600;color:var(--red)}
-.upd-band{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:40;min-height:60px;display:none;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:#0B3B36;color:#fff;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
-.upd-band.on{display:flex}
-.upd-band .upd-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}.upd-band .upd-t b{font-size:15px}.upd-band .upd-t span{font-size:13px;opacity:.85}
-.upd-band .upd-go{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:12px;background:#FB923C;color:#1C0A00;font-weight:700;font-size:15px;font-family:inherit;white-space:nowrap;cursor:pointer}
-.upd-band .upd-go:disabled{opacity:.8}
-.upd-band .upd-x{flex:none;width:32px;height:32px;border:0;background:none;color:#fff;opacity:.7;font-size:20px;line-height:1;cursor:pointer;align-self:flex-start}
 .off{display:none;background:var(--waitT);color:var(--t2);border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 10px}
 .off.on{display:block}
 .foot{text-align:center;font-size:12px;color:var(--t3);margin:18px 0 0}
@@ -199,7 +188,6 @@ h2.rech{flex-wrap:wrap}
 .recopt select{min-height:36px;max-width:150px;border:1px solid var(--bd);border-radius:999px;background:var(--surf);color:var(--t1);padding:0 8px;font-size:16px;font-family:inherit} /* 16px 아래면 아이폰이 확대하고 안 돌아옴 [점검표 9번 1223] */
 .row.fresh{animation:fresh 3.5s ease-out}
 @keyframes fresh{0%,40%{background:var(--greenT);box-shadow:inset 4px 0 0 var(--green)}100%{background:transparent;box-shadow:none}}
-body.has-upd .toast{bottom:calc(150px + env(safe-area-inset-bottom))} /* 새 버전 띠 위로 (OrcaPix 처럼) */
 .paybox .acts{flex-wrap:wrap}.paybox .acts .btn{flex:1 1 auto;white-space:nowrap;padding:0 12px} /* 좁은 폰: 긴 글 단추는 다음 줄로 [1223 화면] */
 /* 달력에 넣기 [기획부 1223] */
 .calbox{border-top:1px solid var(--bd);margin:12px 0 10px;padding-top:12px}.calbox .btn{width:100%}

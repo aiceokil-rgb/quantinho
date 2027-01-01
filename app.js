@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.13';
+const VERSION='1.4.14'; // sw.js 의 v · novidades.json 맨 앞 판과 같게
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -480,7 +480,6 @@ function goTab(name,fromUser){
   if(name==='inst')fitBars();
   window.scrollTo(0,0);
   if(fromUser&&window.DuriupKit&&DuriupKit.navTab)DuriupKit.navTab(name);
-  if(updReady&&!updClosedOn.has(name)){$('#upd').classList.add('on');updSync();} // fechou? aparece de novo na próxima tela (앱-원칙 3)
 }
 document.addEventListener('click',async e=>{
   if(!S)return;
@@ -519,34 +518,13 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   if(!(await ask(t('bkAsk',{n:j.entries.length,b:j.bills.length,i:j.inst.length}),t('bkReplace'),true)))return;
   delete j.app;delete j.exported;demo=false;own=null;S=fix(j);S.sample=false;scope='p';view=CUR;commit(t('bkOk'));};
 async function wipeAll(){leaveDemo();if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){S=blank();scope='p';view=CUR;commit(t('wiped'));}}
-/* ========== nova versão (service worker) — faixa grande embaixo (앱-원칙 3) ========== */
-// 다른 앱(OrcaPix)과 같은 띠: "새 버전이 나왔어요 / 눌러서 바로 바꾸세요" + [지금 업데이트] + × [KIL 1218]
-let updReady=false;const updClosedOn=new Set();let updChk=0;
-const updSync=()=>document.body.classList.toggle('has-upd',$('#upd').classList.contains('on'));
-function showUpd(){updReady=true;updClosedOn.clear();$('#upd').classList.add('on');updSync();}
-$('#updGo').onclick=function(){const b=this;b.disabled=true;b.textContent=t('updIng');LSS('quantinho_updFrom',VERSION);
-  const reg=navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null);
-  reg.then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(()=>{window.scrollTo(0,0);location.reload();},600));};
-$('#updX').onclick=()=>{$('#upd').classList.remove('on');updClosedOn.add(curTab);updSync();};
-const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i];}return false;}; // 서버 판이 지금 판보다 새것일 때만 띠
-function updCheck(force){if(location.protocol==='file:')return;if(!force&&Date.now()-updChk<60000)return;updChk=Date.now();
-  const ac=new AbortController();setTimeout(()=>ac.abort(),8000);
-  fetch('sw.js',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.text():'').then(x=>{const m=/quantinho-v(\d+\.\d+\.\d+)-/.exec(x||'');if(m&&newer(m[1],VERSION))showUpd();}).catch(()=>{});}
-setTimeout(()=>updCheck(true),4000);
-setInterval(()=>{if(document.visibilityState==='visible')updCheck(true);},600000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck();});
-(function(){const f=LSG('quantinho_updFrom','');try{localStorage.removeItem('quantinho_updFrom');}catch(x){}if(f&&f!==VERSION)setTimeout(()=>toast(t('updDone',{v:VERSION})),1200);})();
-if('serviceWorker' in navigator&&location.protocol!=='file:'){
-  const hadCtrl=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then(reg=>{
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
-  }).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl)updCheck(true);}); // 일꾼이 바뀌어도 화면 판이 이미 최신이면 띠 없음 [1218 회사폰 실측]
-}
+/* ========== nova versão (service worker) ========== */
+// 새 판 알림·업데이트 창은 kit 가 맡는다(init 의 updates + kit/dk-sw.js): [업데이트]를 누를 때만 바뀐다 [KIL 1227]
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* sem internet: aviso calmo (cinza) */
 function netState(){$('#offline').classList.toggle('on',navigator.onLine===false);}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);
-/* virou o dia com o app aberto: recarrega para as datas ficarem certas */
+/* virou o dia com o app aberto: recarrega para as datas ficarem certas (sw 는 꽂힌 판을 내주므로 새 판이 몰래 들어오지 않음) */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ym(new Date())+'-'+pad(new Date().getDate())!==TODAY)location.reload();});
 /* instalar: tudo no kit 1.4 (faixa #dkInstall no Início + linha "Instalar" no Mais) — o app não escuta beforeinstallprompt */
 /* ========== tema: claro / escuro (só dois) [KIL 1213] ========== */
@@ -583,9 +561,12 @@ function kitStart(){
       track:(ev,p)=>{try{window.gtag&&gtag('event',ev,p);}catch(x){}},
       houseUrl:'https://sortemax.duriup.com.br/house-ads.json',
       houseFallback:[{id:'duriup-apps',kind:'site',live:true,name:'Apps Duriup',line:{pt:'Todos os apps grátis da Duriup',es:'Todas las apps gratis de Duriup',en:'All free Duriup apps',ko:'두리업 무료 앱 모음',zh:'Duriup 全部免费应用'},url:'https://duriup.com.br/apps/?utm_source=house',icon:'icons/icon-192.png'}],
-      email:'contato@duriup.com.br',stripMount:'#dkStrip',fbMount:'#dkFb',storePrefix:'qt_dk_',stats:true,
+      email:'contato@duriup.com.br',fbMount:'#dkFb',storePrefix:'qt_dk_',stats:true,
       installMount:'#dkInstall',icon:'icons/icon-192.png',appStart:'source=pwa',
-      nav:{home:'home',direct:true,arrows:'head',arrowsHead:'header', /* ‹ › = 제목 줄 왼쪽 — 떠 있으면 작은 화면에서 적는 칸·달 단추를 가림 [1226] */
+      temDados:()=>!!S&&!demo&&!isEmpty(S), /* 삼성 인터넷 등에서 적어 둔 것은 크롬으로 안 따라감을 알림 [KIL 1231] */
+      tabs:'#tabs', /* 아래 탭·홍보 띠·‹ › 자리와 크기는 kit 가 정함 [KIL 1227] */
+      updates:{notes:'novidades.json',busy:()=>!!document.querySelector('#sheet.on')},
+      nav:{home:'home',direct:true,
         tab:curTab,overlays:[{sel:'#sheet',openClass:'on'}],showTab:id=>goTab(id,false)}});
     DuriupKit.mountMais({mount:'#dkMais',
       shareUrl:'https://quantinho.duriup.com.br/',shareQr:'icons/qr-quantinho.svg',

@@ -1,25 +1,11 @@
-/* Quantinho — service worker: funciona sem internet.
- * Ao publicar mudança, aumente VERSION (senão quem instalou não recebe a versão nova). */
-var VERSION = 'quantinho-v1.4.13-1';
-var SHELL = ['./', 'index.html', 'app.css?v=1.4.13', 'i18n.js?v=1.4.13', 'db.js?v=1.1.5', 'scan.js?v=1.1.5', 'app.js?v=1.4.13', 'kit/duriup-kit.js?v=1420',
-  'manifest.json', 'icons/icon-192.png', 'icons/favicon-48.png', 'icons/qr-quantinho.svg', 'privacidade/'];
-self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
-});
-self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('quantinho-') === 0 && k !== VERSION; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
-});
-self.addEventListener('fetch', function (e) {
-  var u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return; // GA, lista de anúncios: rede
-  // rede primeiro (pega a versão nova; no-cache = pergunta ao servidor, 304 se igual), cache se estiver sem internet
-  var rq = e.request; if (rq.mode !== 'navigate') { try { rq = new Request(e.request, { cache: 'no-cache' }); } catch (x) { rq = e.request; } }
-  e.respondWith(fetch(rq).then(function (r) {
-    if (r.ok) { var cp = r.clone(); caches.open(VERSION).then(function (c) { c.put(e.request, cp); }); }
-    return r;
-  }).catch(function () {
-    return caches.match(e.request).then(function (m) { return m || caches.match(e.request, { ignoreSearch: true }); })
-      .then(function (m) { return m || (e.request.mode === 'navigate' ? caches.match('./') : undefined); })
-      .then(function (m) { return m || Response.error(); });
-  }));
+/* Quantinho — service worker: funciona sem internet. A versão nova só entra quando a pessoa toca em [Atualizar] (kit/dk-sw.js) [KIL 1227].
+ * Ao publicar mudança, aumente o v abaixo, VERSION do app.js, os ?v= e o novidades.json. */
+// quantinho-v1.4.14-1  ← 1.4.13 이하의 옛 업데이트 띠가 이 글자를 읽음(지우지 말고 판만 맞춤)
+importScripts('/kit/dk-sw.js?v=1740');
+dkSW({
+  app: 'quantinho', v: '1.4.14',
+  // 페이지가 실제로 부르는 주소 그대로(?v 포함). js·css 는 빠짐없이(vendor 는 파일 이름에 판이 있어 쓸 때 담김)
+  shell: ['/', '/index.html', '/app.css?v=1.4.14', '/i18n.js?v=1.4.14', '/db.js?v=1.1.5', '/scan.js?v=1.1.5', '/app.js?v=1.4.14', '/kit/duriup-kit.js?v=1740',
+    '/manifest.json', '/icons/icon-192.png', '/icons/favicon-48.png', '/icons/qr-quantinho.svg', '/privacidade/'],
+  old: function (k) { return k.indexOf('quantinho-') === 0; }   // 옛 셸 캐시
 });
