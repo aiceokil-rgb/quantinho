@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.16'; // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const VERSION='1.4.17'; // sw.js 의 v · novidades.json 맨 앞 판과 같게
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -410,9 +410,9 @@ const DRAFT='quantinho_draft';
 /* 적은 줄과 남는 돈을 적는 칸 바로 위에 잠깐 — 자판이 열려 있으면 위의 큰 숫자와 아래 기록이 가려짐 [KIL 0101] */
 let doneH=0;
 function hideDone(){clearTimeout(doneH);$('#qDone').classList.remove('on');}
-function showDone(msg,askRec){
+function showDone(msg,askRec,note){
   const el=$('#qDone'),isM=S.mei&&scope==='m',v=monthCalc(view).left;clearTimeout(doneH);
-  el.innerHTML=`<b>✓ ${esc(msg)}</b><span>${t(isM?'leftLblM':'leftLbl')}: <strong>${money(v)}</strong></span>${askRec?`<div class="mq"><b>${t('mAsk')}</b><div class="acts"><button class="btn sec sm" id="mNo">${t('mNo')}</button><button class="btn sm" id="mYes">${t('mYes')}</button></div></div>`:''}`;
+  el.innerHTML=`<b>✓ ${esc(msg)}</b><span>${t(isM?'leftLblM':'leftLbl')}: <strong>${money(v)}</strong></span>${note?`<small>${esc(note)}</small>`:''}${askRec?`<div class="mq"><b>${t('mAsk')}</b><div class="acts"><button class="btn sec sm" id="mNo">${t('mNo')}</button><button class="btn sm" id="mYes">${t('mYes')}</button></div></div>`:''}`;
   el.classList.add('on');
   if(askRec){const end=on=>{const e=S.entries.find(x=>x.id===askRec);S.incAsked=true;if(e&&on)setMonthly(e,true);save();render();el.innerHTML=`<b>✓ ${esc(t(on?'mOn':'mOff',{d:e?+e.d.slice(8):''}))}</b>`;doneH=setTimeout(hideDone,8000);};
     $('#mYes').onclick=()=>end(true);$('#mNo').onclick=()=>end(false);}
@@ -428,15 +428,15 @@ function quickAdd(){
   if(r.err){err.textContent=t('qErr');err.classList.add('on');inp.focus();return;}
   err.classList.remove('on');
   const wasDemo=demo;leaveDemo(); // 예시를 보다가 적으면 예시를 닫고 내 기록에
-  const sc=S.mei?scope:'p';let doneMsg,askRec=null;
-  if(r.n){const nid=uid();lastNew=nid;S.inst.push({id:nid,desc:r.desc,total:r.amt,n:r.n,start:view,cat:r.cat});commit(doneMsg=t('addedInst',{d:r.desc,n:r.n,v:money(r.amt/r.n),t:money(r.amt)}));}
+  const sc=S.mei?scope:'p';let doneMsg,note='',askRec=null;
+  if(r.n){const nid=uid();lastNew=nid;S.inst.push({id:nid,desc:r.desc,total:r.amt,n:r.n,start:view,cat:r.cat});commit();doneMsg=t('addedInst',{d:r.desc,n:r.n,v:money(r.amt/r.n),t:money(r.amt)});}
   else{const d=view===CUR?TODAY:view+'-01';
     const nid=uid();lastNew=nid;S.entries.push({id:nid,d,amt:r.amt,type:r.isIn?'in':'out',cat:r.cat,desc:r.desc,scope:sc});
     doneMsg=r.desc+' '+(r.isIn?'+':'−')+money(r.amt);if(r.isIn&&sc==='p'&&view<=CUR&&!S.incAsked)askRec=nid;
-    commit(r.cat==='outros'?t('addedOther'):t('added',{d:r.desc,v:(r.isIn?'+':'−')+money(r.amt)}));}
-  if(wasDemo)toast(t('demoLeft'),true);
+    if(r.cat==='outros')note=t('addedOther');commit();} // 까만 알림은 자판이 열리면 질문·단추를 덮어 칸 위에만 보임 [회사폰 실측 0101]
+  if(wasDemo)note=t('demoLeft');
   inp.value='';try{localStorage.removeItem(DRAFT);}catch(x){}
-  showDone(doneMsg,askRec);
+  showDone(doneMsg,askRec,note);
   setTimeout(()=>{lastNew=null;document.querySelectorAll('#entries .fresh').forEach(r=>r.classList.remove('fresh'));},4000);
 }
 $('#qGo').onclick=quickAdd;

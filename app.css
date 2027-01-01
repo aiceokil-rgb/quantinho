@@ -208,4 +208,4 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .vazio .startmore{display:block;margin-top:10px}.startmore .btn{width:100%}
 .vazio #hero,.vazio #qHint,.vazio #qCamHint,.vazio .recopt,.vazio .rech+.sub,.vazio #billsSec .sub{display:none}
 .qdone{display:none;background:var(--greenT);border-left:4px solid var(--green);border-radius:10px;padding:9px 12px;margin:0 0 8px;font-size:14px;line-height:1.4}.qdone.on{display:block}
-.qdone>b,.qdone>span{display:block;overflow-wrap:anywhere}.qdone strong{font-size:17px}.qdone .mq{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd2)}.qdone .acts{margin-top:8px}
+.qdone>small{display:block;font-size:13px;color:var(--t2,inherit);margin-top:2px}.qdone>b,.qdone>span{display:block;overflow-wrap:anywhere}.qdone strong{font-size:17px}.qdone .mq{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd2)}.qdone .acts{margin-top:8px}
