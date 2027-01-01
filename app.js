@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.15'; // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const VERSION='1.4.16'; // sw.js 의 v · novidades.json 맨 앞 판과 같게
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -417,7 +417,8 @@ function showDone(msg,askRec){
   if(askRec){const end=on=>{const e=S.entries.find(x=>x.id===askRec);S.incAsked=true;if(e&&on)setMonthly(e,true);save();render();el.innerHTML=`<b>✓ ${esc(t(on?'mOn':'mOff',{d:e?+e.d.slice(8):''}))}</b>`;doneH=setTimeout(hideDone,8000);};
     $('#mYes').onclick=()=>end(true);$('#mNo').onclick=()=>end(false);}
   else doneH=setTimeout(hideDone,8000);
-  const see=()=>{if(!el.classList.contains('on'))return;const vv=window.visualViewport,top=(vv?vv.offsetTop:0)+document.querySelector('header').offsetHeight+8,bot=(vv?vv.offsetTop+vv.height:innerHeight)-8,a=el.getBoundingClientRect(),b=$('#quickBox').getBoundingClientRect();if(a.top<top||b.bottom>bot)window.scrollBy(0,a.top-top);};
+  // 아이폰은 자판에 밀린 만큼이 이미 scrollY 에 들어 있어 offsetTop 을 더하면 안 됨 → pageTop-scrollY [iOS 15.8 실측 0101]
+  const see=()=>{if(!el.classList.contains('on'))return;const vv=window.visualViewport,off=vv?vv.pageTop-scrollY:0,top=Math.max(off,document.querySelector('header').getBoundingClientRect().bottom)+8,bot=off+(vv?vv.height:innerHeight)-8,a=el.getBoundingClientRect(),b=$('#quickBox').getBoundingClientRect();if(a.top<top||b.bottom>bot)window.scrollBy(0,a.top-top);};
   requestAnimationFrame(see);setTimeout(see,400);
 }
 function quickAdd(){
