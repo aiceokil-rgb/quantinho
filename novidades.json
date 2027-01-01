@@ -1,5 +1,27 @@
 [
  {
+  "v": "1.4.18",
+  "urgent": false,
+  "items": [
+   {
+    "p": {
+     "pt": "Em alguns celulares, o botão do WhatsApp abria a página de baixar o app",
+     "es": "En algunos celulares, el botón de WhatsApp abría la página para descargarlo",
+     "en": "On some phones, the WhatsApp button opened the download page",
+     "ko": "어떤 폰에서는 WhatsApp 단추를 누르면 내려받는 페이지가 열렸어요",
+     "zh": "部分手机点 WhatsApp 按钮会跳到下载页面"
+    },
+    "f": {
+     "pt": "Agora abre direto o WhatsApp, também o Business",
+     "es": "Ahora abre directo WhatsApp, también Business",
+     "en": "Now it opens WhatsApp directly, including WhatsApp Business",
+     "ko": "이제 WhatsApp 이 바로 열려요(Business 도)",
+     "zh": "现在会直接打开 WhatsApp（含 Business）"
+    }
+   }
+  ]
+ },
+ {
   "v": "1.4.17",
   "urgent": false,
   "items": [
