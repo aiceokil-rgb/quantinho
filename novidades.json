@@ -36,6 +36,7 @@
     }
    },
    {
+    "os": "android",
     "p": {
      "pt": "No Samsung Internet, o celular podia bloquear a instalação",
      "es": "En Samsung Internet, el celular podía bloquear la instalación",
