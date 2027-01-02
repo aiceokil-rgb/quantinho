@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- 폰 안 사본: 앱 코드보다 먼저 돌아야 함(defer·async 금지). data-v 는 올릴 때마다 VERSION 과 같게 [KIL 0102] -->
+<script src="kit/dk-copia.js?v=101" data-app="quantinho" data-v="1.4.19" data-ls="quantinho_state:state" data-idb="quantinho:kv" data-n="quantinho/kv/state#entries,quantinho/kv/state#bills,quantinho/kv/state#inst"></script>
 <meta name="robots" content="noindex, nofollow"><!-- 테스트 단계 [KIL 1208]: 배포 지시 전까지 검색 막음 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f9d58" id="metaTheme">
@@ -19,7 +21,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Quantinho">
-<link rel="stylesheet" href="app.css?v=1.4.18">
+<link rel="stylesheet" href="app.css?v=1.4.19">
 </head>
 <body>
 <div class="wrap">
@@ -132,10 +134,10 @@
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script defer src="kit/duriup-kit.js?v=1770"></script>
-<script defer src="i18n.js?v=1.4.18"></script>
+<script defer src="kit/duriup-kit.js?v=1800"></script>
+<script defer src="i18n.js?v=1.4.19"></script>
 <script defer src="db.js?v=1.1.5"></script>
 <script defer src="scan.js?v=1.1.5"></script>
-<script defer src="app.js?v=1.4.18"></script>
+<script defer src="app.js?v=1.4.19"></script>
 </body>
 </html>

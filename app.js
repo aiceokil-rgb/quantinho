@@ -1,7 +1,7 @@
 /* Quantinho — app (정식판 v1, 견본 v3 바탕). Sem conta: tudo fica neste aparelho (db.js / IndexedDB).
  * Textos: i18n.js (T, LOCALE, CATS, UCOL, KW). Kit Duriup: kit/duriup-kit.js (faixa, opinião, Mais, voltar, estatística). */
 "use strict";
-const VERSION='1.4.18'; // sw.js 의 v · novidades.json 맨 앞 판과 같게
+const VERSION='1.4.19'; // sw.js 의 v · index.html 의 dk-copia data-v · novidades.json 맨 앞 판과 같게
 try{history.scrollRestoration='manual';}catch(e){} // 아이폰 홈 화면 앱: 내린 채 새로 열면 머리줄이 빈 채 그려짐 [실측 1223]
 /* ========== estado ========== */
 const LSG=(k,d)=>{try{return localStorage.getItem(k)||d;}catch(x){return d;}},LSS=(k,v)=>{try{localStorage.setItem(k,v);}catch(x){}};
@@ -548,7 +548,9 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   let j;try{j=JSON.parse(await f.text());if(!valid(j))throw 0;}catch(x){toast(t('bkErr'),true);return;}
   if(!(await ask(t('bkAsk',{n:j.entries.length,b:j.bills.length,i:j.inst.length}),t('bkReplace'),true)))return;
   delete j.app;delete j.exported;demo=false;own=null;S=fix(j);S.sample=false;scope='p';view=CUR;hideDone();applyMonthly();commit(t('bkOk'));};
-async function wipeAll(){leaveDemo();if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){hideDone();S=blank();scope='p';view=CUR;commit(t('wiped'));}}
+async function wipeAll(){leaveDemo();if(S&&await ask(t('wipeAsk'),t('wipeYes'),true)){
+  if(window.DuriupCopia)await DuriupCopia.wipe();try{localStorage.removeItem('quantinho_state:state');}catch(x){} // 폰 안 사본도 같이 지움 [KIL 0102]
+  hideDone();S=blank();scope='p';view=CUR;commit(t('wiped'));}}
 /* ========== nova versão (service worker) ========== */
 // 새 판 알림·업데이트 창은 kit 가 맡는다(init 의 updates + kit/dk-sw.js): [업데이트]를 누를 때만 바뀐다 [KIL 1227]
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -594,6 +596,7 @@ function kitStart(){
       houseFallback:[{id:'duriup-apps',kind:'site',live:true,name:'Apps Duriup',line:{pt:'Todos os apps grátis da Duriup',es:'Todas las apps gratis de Duriup',en:'All free Duriup apps',ko:'두리업 무료 앱 모음',zh:'Duriup 全部免费应用'},url:'https://duriup.com.br/apps/?utm_source=house',icon:'icons/icon-192.png'}],
       email:'contato@duriup.com.br',fbMount:'#dkFb',storePrefix:'qt_dk_',stats:true,
       installMount:'#dkInstall',icon:'icons/icon-192.png',appStart:'source=pwa',
+      copia:{label:(n,l)=>({pt:n+(n===1?' registro':' registros'),es:n+(n===1?' registro':' registros'),en:n+(n===1?' entry':' entries'),ko:'기록 '+n+'개',zh:n+' 条记录'})[l]||String(n)}, // 이전 자료로 되돌리기 창의 셈(지출·고정·할부) [KIL 0102]
       temDados:()=>!!S&&!demo&&!isEmpty(S), /* 삼성 인터넷 등에서 적어 둔 것은 크롬으로 안 따라감을 알림 [KIL 1231] */
       tabs:'#tabs', /* 아래 탭·홍보 띠·‹ › 자리와 크기는 kit 가 정함 [KIL 1227] */
       updates:{notes:'novidades.json',busy:()=>!!document.querySelector('#sheet.on')},
